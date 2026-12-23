@@ -1,0 +1,22 @@
+{
+  "last_close_time_ms": 1798027200000,
+  "last_timestamp_utc": "2026-12-23T12:00:00Z",
+  "last_timestamp_sgt": "2026-12-23 20:00 SGT",
+  "last_verdict": "HARD_VETO",
+  "last_direction": "HIGH_SWEEP",
+  "last_score": null,
+  "missed_closes": 0,
+  "pending_retest": null,
+  "retest": null,
+  "range_context": {
+    "val": 44122.57,
+    "poc": 45054.64,
+    "vah": 46483.8,
+    "width_pct": 5.24,
+    "poc_drift_pct": 0.23,
+    "prior_low_rejections": 4,
+    "prior_high_rejections": 4,
+    "anchor_start_utc": "2026-12-16T00:00:00Z",
+    "anchor_end_utc": "2026-12-22T20:00:00Z"
+  }
+}

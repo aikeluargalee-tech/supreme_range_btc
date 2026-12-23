@@ -1,0 +1,76 @@
+{
+  "protocol": "SUPREME_RANGE_BTC_4H",
+  "version": "1.1.1",
+  "close_time_ms": 1798027200000,
+  "timestamp_utc": "2026-12-23T12:00:00Z",
+  "timestamp_sgt": "2026-12-23 20:00 SGT",
+  "direction": "HIGH_SWEEP",
+  "verdict": "HARD_VETO",
+  "telemetry_degraded": true,
+  "missing_telemetry": [
+    "macro_shock_active"
+  ],
+  "gates": {
+    "G1_range_valid": true,
+    "G2_deviation_window": true,
+    "G3_reclaim_close": false,
+    "G4_macro_and_core_feed": null,
+    "all_passed": false
+  },
+  "score_total": null,
+  "score_max": 10,
+  "score_breakdown": {},
+  "diagnostics": {
+    "close": 47233.43,
+    "bars_closed_outside": 4,
+    "sweep_extreme": 49588.0,
+    "atr14": 1056.52,
+    "bar_atr_mult": 0.42,
+    "failed_gates": [
+      "G3_reclaim_close"
+    ],
+    "macro_shock_active": null,
+    "magnet_swept": null,
+    "replay_bars": 119,
+    "score_kind": "unvalidated heuristic",
+    "sources": {
+      "spot": {
+        "healthy": true,
+        "latest_utc": "2026-12-23T12:00:00Z",
+        "latest_sgt": "2026-12-23 20:00 SGT",
+        "accepted": 119
+      },
+      "taker": {
+        "healthy": true,
+        "latest_utc": "2026-12-23T08:00:00Z",
+        "latest_sgt": "2026-12-23 16:00 SGT",
+        "accepted": 99
+      },
+      "oi": {
+        "healthy": true,
+        "latest_utc": "2026-12-23T08:00:00Z",
+        "latest_sgt": "2026-12-23 16:00 SGT",
+        "accepted": 99
+      },
+      "funding": {
+        "healthy": true,
+        "latest_utc": "2026-12-23T08:00:00Z",
+        "latest_sgt": "2026-12-23 16:00 SGT",
+        "accepted": 20
+      }
+    }
+  },
+  "range_context": {
+    "val": 44122.57,
+    "poc": 45054.64,
+    "vah": 46483.8,
+    "width_pct": 5.24,
+    "poc_drift_pct": 0.23,
+    "prior_low_rejections": 4,
+    "prior_high_rejections": 4,
+    "anchor_start_utc": "2026-12-16T00:00:00Z",
+    "anchor_end_utc": "2026-12-22T20:00:00Z"
+  },
+  "execution_plan": null,
+  "reason": "Hard Veto triggered by G3_reclaim_close. Stand aside."
+}
