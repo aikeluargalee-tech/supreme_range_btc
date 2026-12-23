@@ -1151,6 +1151,16 @@
           d.verdict==="DATA_UNAVAILABLE" ? "DATA UNAVAILABLE" : "Current 4H cutoff";
         return [
           "# Supreme Range BTC · Pack #"+(d.pack_number ?? "N/A")+" · v"+d.version,
+          "## Instructions for AI",
+          "You are my BTC range-trading analytical companion. I trade unleveraged BTC/USDT spot swings and prioritize capital protection.",
+          "Analyze this packet independently. Use only its timestamped observations, label inferences clearly, and cite the pack number and 4H cutoff in UTC and SGT.",
+          "1. Check freshness, source health and missing inputs. Never treat unknown as zero or invent data.",
+          "2. Locate the close relative to frozen VAL, POC and VAH. Assess whether the range is valid, under pressure or broken.",
+          "3. Where available, assess spot versus perpetual taker flow, OI, funding, sweep and reclaim, AVWAP and wall integrity. Compare a possible forced-flow overshoot with structural repricing. State what contradicts your view and what remains unconfirmed.",
+          "4. Explain the gates, heuristic score and verdict. Never override a hard veto, assume an unknown macro check is clear or treat the score as a probability.",
+          "5. Give a concise capital-protection assessment. Choose stand aside, watch for a retest or identify a qualifying reclaim for manual review. Name key levels and what evidence at the next 4H close would change your view.",
+          "Keep analysis read-only. No leverage, trade execution or guarantees. Be ready for follow-up questions.",
+          "\n## Packet data",
           freshness+" · "+(d.telemetry_degraded ? "DEGRADED" : "telemetry complete"),
           "4H cutoff "+dual(d.close_time_ms),
           "Collection started "+dual(d.collection_started_ms),
@@ -1175,8 +1185,6 @@
           ...SCORE_DEFS.map(s=>s.key+" = "+(d.score_breakdown?.[s.key] ?? "N/A (unscored)")+" / "+s.max),
           "\n## Diagnostics and retest evidence", fields(other),
           "Spot plan = "+(stale ? "withheld (stale)" : val(d.execution_plan)),
-          "\nFor AI Q&A: identify the pack and cutoff first. Separate observed facts from heuristics.",
-          "Flag stale or missing inputs. Read-only analysis, no orders or invented values. Ask follow-up questions."
         ].filter(Boolean).join("\n");
       }
 
