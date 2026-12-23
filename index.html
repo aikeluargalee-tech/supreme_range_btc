@@ -1,0 +1,1450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f17" />
+  <title>Supreme Range BTC 4H — Protocol Dashboard</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #121826;
+      --surface-2: #182133;
+      --border: #243047;
+      --text: #e6edf7;
+      --muted: #8b9bb4;
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.14);
+      --blue: #38bdf8;
+      --blue-bg: rgba(56, 189, 248, 0.14);
+      --slate: #64748b;
+      --slate-bg: rgba(100, 116, 139, 0.16);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.45;
+      padding: 14px 12px 36px;
+    }
+
+    .app {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ver-pill {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+      font-family: var(--mono);
+    }
+
+    .controls {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: var(--sans);
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:active { transform: scale(0.98); }
+    button:hover { border-color: var(--blue); }
+
+    button.active-demo {
+      border-color: var(--amber);
+      color: var(--amber);
+      background: var(--amber-bg);
+    }
+
+    .banner {
+      display: none;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+
+    .banner.show { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .banner.warn { background: var(--amber-bg); border-color: rgba(245, 158, 11, 0.45); color: #fcd34d; }
+    .banner.danger { background: var(--red-bg); border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
+    .banner.info { background: var(--blue-bg); border-color: rgba(56, 189, 248, 0.45); color: #7dd3fc; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .ts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    @media (max-width: 440px) {
+      .ts-grid { grid-template-columns: 1fr; }
+    }
+
+    .ts-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ts-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .ts-val {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .hero-card { border-width: 1.5px; }
+    .hero-card.tone-green { border-color: rgba(16, 185, 129, 0.55); background: linear-gradient(180deg, rgba(16, 185, 129, 0.09), var(--surface) 65%); }
+    .hero-card.tone-amber { border-color: rgba(245, 158, 11, 0.55); background: linear-gradient(180deg, rgba(245, 158, 11, 0.09), var(--surface) 65%); }
+    .hero-card.tone-red   { border-color: rgba(239, 68, 68, 0.55); background: linear-gradient(180deg, rgba(239, 68, 68, 0.09), var(--surface) 65%); }
+    .hero-card.tone-slate { border-color: var(--border); }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .verdict-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--mono);
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      padding: 6px 12px;
+      border-radius: 10px;
+    }
+
+    .verdict-badge.tone-green { background: var(--green-bg); color: var(--green); }
+    .verdict-badge.tone-amber { background: var(--amber-bg); color: var(--amber); }
+    .verdict-badge.tone-red   { background: var(--red-bg); color: var(--red); }
+    .verdict-badge.tone-slate { background: var(--slate-bg); color: #cbd5e1; }
+
+    .hero-metrics {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .chip.dir-low  { color: var(--green); border-color: rgba(16, 185, 129, 0.4); }
+    .chip.dir-high { color: var(--red); border-color: rgba(239, 68, 68, 0.4); }
+
+    .hero-price-row {
+      margin-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .close-price {
+      font-family: var(--mono);
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .close-sub {
+      font-size: 11px;
+      color: var(--muted);
+      font-family: var(--mono);
+    }
+
+    .reason-text {
+      margin: 10px 0 0;
+      font-size: 13px;
+      color: #cbd5e1;
+      background: rgba(11, 15, 23, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+    }
+
+    .range-levels {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .level-tile {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+
+    .level-tile:hover { border-color: var(--blue); }
+
+    .level-tile-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .level-tile-val {
+      font-family: var(--mono);
+      font-size: 15px;
+      font-weight: 800;
+      margin-top: 3px;
+    }
+
+    .val-color { color: var(--green); }
+    .poc-color { color: var(--blue); }
+    .vah-color { color: var(--red); }
+
+    .range-track-wrap {
+      position: relative;
+      padding: 22px 0 24px;
+      margin: 4px 2px 10px;
+    }
+
+    .range-track {
+      position: relative;
+      height: 16px;
+      border-radius: 999px;
+      background: #1e293b;
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .outer-zone-low {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 20%;
+      background: rgba(16, 185, 129, 0.28);
+      border-right: 1px dashed rgba(16, 185, 129, 0.65);
+    }
+
+    .outer-zone-high {
+      position: absolute;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      width: 20%;
+      background: rgba(239, 68, 68, 0.28);
+      border-left: 1px dashed rgba(239, 68, 68, 0.65);
+    }
+
+    .poc-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: var(--blue);
+      transform: translateX(-50%);
+    }
+
+    .avwap-marker {
+      position: absolute;
+      top: 17px;
+      width: 2px;
+      height: 26px;
+      background: var(--amber);
+      transform: translateX(-50%);
+      display: none;
+    }
+
+    .close-pin {
+      position: absolute;
+      top: 14px;
+      width: 14px;
+      height: 32px;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .close-pin-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2.5px solid var(--bg);
+      box-shadow: 0 0 0 2px var(--blue);
+      margin-top: 10px;
+    }
+
+    .close-pin-tag {
+      position: absolute;
+      top: -16px;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 800;
+      white-space: nowrap;
+      background: var(--blue);
+      color: #04131c;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    .track-axis {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .meta-4grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 500px) {
+      .meta-4grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .mini-stat {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 9px;
+    }
+
+    .mini-label {
+      font-size: 10px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .mini-val {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .gates-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 400px) {
+      .gates-grid { grid-template-columns: 1fr; }
+    }
+
+    .gate-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .gate-name { font-size: 12px; font-weight: 600; }
+
+    .gate-pill {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    .pill-pass { background: var(--green-bg); color: var(--green); }
+    .pill-fail { background: var(--red-bg); color: var(--red); }
+    .pill-idle { background: var(--slate-bg); color: var(--muted); }
+
+    .score-summary-bar {
+      height: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .score-summary-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--blue);
+      transition: width 0.3s ease;
+    }
+
+    .score-list { display: flex; flex-direction: column; gap: 9px; }
+
+    .score-row {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+
+    .score-row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+
+    .score-name { font-size: 12.5px; font-weight: 700; }
+    .score-pts { font-family: var(--mono); font-size: 12px; font-weight: 800; }
+
+    .score-bar-bg {
+      height: 6px;
+      background: #0b0f17;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 5px;
+    }
+
+    .score-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .score-sub {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .plan-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 440px) {
+      .plan-grid { grid-template-columns: 1fr; }
+    }
+
+    .plan-tile {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      cursor: pointer;
+    }
+
+    .plan-tile:hover { border-color: var(--blue); }
+    .plan-tile.full { grid-column: 1 / -1; }
+    .plan-tile.inv { border-color: rgba(239, 68, 68, 0.35); }
+    .plan-tile.tgt { border-color: rgba(16, 185, 129, 0.35); }
+
+    .plan-val {
+      font-family: var(--mono);
+      font-size: 15px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    details.card { padding: 0; }
+
+    details.card summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 13px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    details.card summary::-webkit-details-marker { display: none; }
+
+    .drawer-body {
+      padding: 0 14px 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .diag-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--mono);
+      font-size: 12px;
+      margin-top: 8px;
+    }
+
+    .diag-table td {
+      padding: 6px 2px;
+      border-bottom: 1px solid rgba(36, 48, 71, 0.6);
+    }
+
+    .diag-table td:first-child { color: var(--muted); }
+    .diag-table td:last-child { text-align: right; font-weight: 700; }
+
+    .raw-json {
+      margin-top: 10px;
+      background: #080b12;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: #93c5fd;
+      max-height: 260px;
+      overflow: auto;
+      white-space: pre;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid var(--blue);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: var(--mono);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 99;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .anchor-foot {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-top: 8px;
+      text-align: right;
+    }
+
+    #banner-demo.show {position:sticky; top:0; z-index:100; background:#14233b}
+    @media(max-width:440px){.range-levels{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.level-tile{padding:8px 4px}.level-tile-val{font-size:clamp(10px,3.2vw,14px);overflow-wrap:anywhere}}
+    #diag-table {table-layout:fixed;width:100%;overflow-wrap:anywhere}
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-title">
+          Supreme Range BTC 4H
+          <span class="ver-pill" id="protocol-ver">v--</span>
+        </div>
+        <div class="brand-sub" id="next-close-countdown">Next 4H UTC Close: --:--:--</div>
+      </div>
+      <div class="controls">
+        <button id="btn-refresh" type="button">Refresh</button>
+        <button id="btn-demo" type="button">Preview States</button>
+      </div>
+    </header>
+
+    <div id="banner-demo" class="banner info">
+      <span id="demo-banner-text">SIMULATED PREVIEW — Not live output/latest_signal.json</span>
+      <button id="btn-exit-demo" type="button">Load Live JSON</button>
+    </div>
+    <div id="banner-error" class="banner danger">
+      <span id="error-banner-text">DATA UNAVAILABLE</span>
+    </div>
+    <div id="banner-stale" class="banner warn">
+      <span id="stale-banner-text">STALE CANDLE WARNING</span>
+    </div>
+    <div id="banner-degraded" class="banner warn">
+      <span id="degraded-banner-text">DEGRADED TELEMETRY</span>
+    </div>
+
+    <section class="ts-grid" aria-label="Closed 4H Candle Timestamps">
+      <div class="ts-box">
+        <span class="ts-label">4H cutoff (UTC)</span>
+        <span class="ts-val" id="ts-utc">N/A</span>
+      </div>
+      <div class="ts-box">
+        <span class="ts-label">4H cutoff (SGT)</span>
+        <span class="ts-val" id="ts-sgt">N/A</span>
+      </div>
+    </section>
+
+    <section id="hero-card" class="card hero-card tone-slate">
+      <div class="hero-top">
+        <div id="verdict-badge" class="verdict-badge tone-slate">LOADING...</div>
+        <div class="hero-metrics">
+          <span id="dir-chip" class="chip">DIR: N/A</span>
+          <span id="score-chip" class="chip">SCORE: N/A</span>
+        </div>
+      </div>
+      <div class="hero-price-row">
+        <div>
+          <div class="close-sub">4H CLOSED SPOT PRICE (BINANCE BTCUSDT)</div>
+          <div class="close-price" id="close-price">N/A</div>
+        </div>
+        <div class="close-sub" id="atr-summary">ATR14: N/A</div>
+      </div>
+      <p class="reason-text" id="reason-text">Fetching output/latest_signal.json...</p>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <span class="card-title">Frozen 42-Bar Value Area Box</span>
+        <span class="ver-pill">Tap price to copy</span>
+      </div>
+
+      <div class="range-levels">
+        <div class="level-tile" data-copy-id="val">
+          <div class="level-tile-label"><span>VAL</span><span>LOW</span></div>
+          <div class="level-tile-val val-color" id="lvl-val">N/A</div>
+        </div>
+        <div class="level-tile" data-copy-id="poc">
+          <div class="level-tile-label"><span>POC</span><span>MID</span></div>
+          <div class="level-tile-val poc-color" id="lvl-poc">N/A</div>
+        </div>
+        <div class="level-tile" data-copy-id="vah">
+          <div class="level-tile-label"><span>VAH</span><span>HIGH</span></div>
+          <div class="level-tile-val vah-color" id="lvl-vah">N/A</div>
+        </div>
+      </div>
+
+      <div class="range-track-wrap">
+        <div class="range-track">
+          <div class="outer-zone-low" title="Lower 20% Outer-Edge Zone"></div>
+          <div class="outer-zone-high" title="Upper 20% Outer-Edge Zone"></div>
+          <div class="poc-line" id="track-poc" style="left: 50%;"></div>
+        </div>
+        <div class="avwap-marker" id="track-avwap" title="Sweep Anchored VWAP"></div>
+        <div class="close-pin" id="track-close" style="left: 50%;">
+          <span class="close-pin-tag" id="track-close-tag">CLOSE</span>
+          <span class="close-pin-dot"></span>
+        </div>
+        <div class="track-axis">
+          <span>VAL (0%)</span>
+          <span>Outer 20%</span>
+          <span>POC</span>
+          <span>Outer 20%</span>
+          <span>VAH (100%)</span>
+        </div>
+      </div>
+
+      <div class="meta-4grid">
+        <div class="mini-stat">
+          <div class="mini-label">Box Width</div>
+          <div class="mini-val" id="meta-width">N/A</div>
+        </div>
+        <div class="mini-stat">
+          <div class="mini-label">POC Drift</div>
+          <div class="mini-val" id="meta-drift">N/A</div>
+        </div>
+        <div class="mini-stat">
+          <div class="mini-label">Rejections L/H</div>
+          <div class="mini-val" id="meta-rej">N/A</div>
+        </div>
+        <div class="mini-stat">
+          <div class="mini-label">Box Position</div>
+          <div class="mini-val" id="meta-pos">N/A</div>
+        </div>
+      </div>
+
+      <div class="anchor-foot" id="anchor-window">Frozen Window (UTC): N/A</div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <span class="card-title">Stage 1 — Hard Veto Gates (4/4 Required)</span>
+        <span class="gate-pill pill-idle" id="gates-overall">IDLE</span>
+      </div>
+      <div class="gates-grid" id="gates-grid"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <span class="card-title">Stage 2 — 10-Point Confirmation Score</span>
+        <span class="ver-pill" id="score-header-val">N/A / 10</span>
+      </div>
+      <div class="score-summary-bar">
+        <div class="score-summary-fill" id="score-summary-fill"></div>
+      </div>
+      <div class="score-list" id="score-list"></div>
+    </section>
+
+    <section id="plan-card" class="card hidden">
+      <div class="card-header">
+        <span class="card-title">Stage 3 — Unleveraged Spot Execution Plan</span>
+        <span class="ver-pill">Tap level to copy</span>
+      </div>
+      <div class="chip" id="plan-posture" style="display:inline-block;margin-bottom:4px;">N/A</div>
+      <div class="plan-grid">
+        <div class="plan-tile full" data-copy-id="entry_zone">
+          <div class="mini-label">Outer-Edge Entry Zone (20% Band)</div>
+          <div class="plan-val" id="plan-entry">N/A</div>
+        </div>
+        <div class="plan-tile tgt" data-copy-id="target_1_poc">
+          <div class="mini-label">Target 1 — POC</div>
+          <div class="plan-val val-color" id="plan-t1">N/A</div>
+        </div>
+        <div class="plan-tile tgt" data-copy-id="target_2_opposite">
+          <div class="mini-label">Target 2 — Opposite Cushion</div>
+          <div class="plan-val val-color" id="plan-t2">N/A</div>
+        </div>
+        <div class="plan-tile inv" data-copy-id="invalidation_close_boundary">
+          <div class="mini-label">Invalidation — 4H Close Boundary</div>
+          <div class="plan-val vah-color" id="plan-inv-close">N/A</div>
+        </div>
+        <div class="plan-tile inv" data-copy-id="invalidation_wick_extreme">
+          <div class="mini-label">Hard Break — Sweep Wick Extreme</div>
+          <div class="plan-val vah-color" id="plan-inv-wick">N/A</div>
+        </div>
+      </div>
+    </section>
+
+    <details class="card">
+      <summary>
+        <span>Telemetry Diagnostics &amp; Raw JSON</span>
+        <span>▼</span>
+      </summary>
+      <div class="drawer-body">
+        <table class="diag-table" id="diag-table"></table>
+        <div style="display:flex;justify-content:flex-end;margin-top:8px;">
+          <button id="btn-copy-json" type="button">Copy Raw JSON</button>
+        </div>
+        <pre class="raw-json" id="raw-json">{}</pre>
+      </div>
+    </details>
+  </div>
+
+  <div class="toast" id="toast">Copied</div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const JSON_URL = "./output/latest_signal.json";
+      const STALE_MS = 4 * 60 * 60 * 1000;
+
+      const GATE_DEFS = [
+        { key: "G1_range_valid", label: "G1: Range Balance" },
+        { key: "G2_deviation_window", label: "G2: 0–4 Outside Closes" },
+        { key: "G3_reclaim_close", label: "G3: Reclaim Close" },
+        { key: "G4_macro_and_core_feed", label: "G4: Macro & Core Feed" }
+      ];
+
+      const SCORE_DEFS = [
+        {
+          key: "S1_spot_vs_perp_cvd",
+          label: "S1: Spot vs. Perp CVD",
+          max: 3,
+          meta: (d) => `Spot Z: ${fmtNum(d.spot_cvd_z, 2)} | Perp Reclaim Z: ${fmtNum(d.perp_reclaim_z, 2)} | Sweep Z: ${fmtNum(d.perp_sweep_z, 2)}`
+        },
+        {
+          key: "S2_oi_dislocation",
+          label: "S2: Open Interest Dislocation",
+          max: 2,
+          meta: (d) => `OI Sweep Change: ${fmtPct(d.oi_sweep_pct, 2)} (Flush <= -2.0% or Trap >= +2.5%)`
+        },
+        {
+          key: "S3_sweep_avwap",
+          label: "S3: Sweep Anchored VWAP",
+          max: 2,
+          meta: (d) => `Sweep AVWAP: ${fmtUsd(d.sweep_avwap)} vs Close: ${fmtUsd(d.close)}`
+        },
+        {
+          key: "S4_climax_volume",
+          label: "S4: Climax Absorption Volume",
+          max: 1,
+          meta: (d) => `Bar Range / ATR14: ${fmtNum(d.bar_atr_mult, 2)}x | Bars Outside: ${d.bars_closed_outside ?? "N/A"}`
+        },
+        {
+          key: "S5_magnet_or_funding",
+          label: "S5: Magnet Sweep / Funding Stretch",
+          max: 1,
+          meta: (d) => `Funding 8H: ${fmtPct(d.funding_8h_pct, 4)} | Funding Z20: ${fmtNum(d.funding_z20, 2)}`
+        },
+        {
+          key: "S6_wall_integrity",
+          label: "S6: Boundary Wall Integrity",
+          max: 1,
+          meta: (d) => `Prior 18-Bar Shallow Taps: ${d.shallow_taps_prior_18 ?? "N/A"} (Pass if <= 2)`
+        }
+      ];
+
+      const DEMO_SCENARIOS = [
+        {
+          protocol: "SUPREME_RANGE_BTC_4H",
+          version: "1.0.0",
+          close_time_ms: 1798012800000,
+          timestamp_utc: "2026-12-23T08:00:00Z",
+          timestamp_sgt: "2026-12-23 16:00 SGT",
+          direction: "LOW_SWEEP",
+          verdict: "VALID_RECLAIM",
+          telemetry_degraded: false,
+          missing_telemetry: [],
+          gates: {
+            G1_range_valid: true,
+            G2_deviation_window: true,
+            G3_reclaim_close: true,
+            G4_macro_and_core_feed: true,
+            all_passed: true
+          },
+          score_total: 9,
+          score_max: 10,
+          score_breakdown: {
+            S1_spot_vs_perp_cvd: 3,
+            S2_oi_dislocation: 2,
+            S3_sweep_avwap: 2,
+            S4_climax_volume: 1,
+            S5_magnet_or_funding: 0,
+            S6_wall_integrity: 1
+          },
+          diagnostics: {
+            close: 89250.0,
+            bars_closed_outside: 1,
+            atr14: 1120.4,
+            bar_atr_mult: 1.69,
+            range_position_pct: 15.2,
+            outer_edge_ok: true,
+            sweep_extreme: 86800.0,
+            sweep_avwap: 88340.5,
+            shallow_taps_prior_18: 1,
+            spot_cvd_z: 2.14,
+            perp_reclaim_z: 0.42,
+            perp_sweep_z: -2.65,
+            oi_sweep_pct: -3.5,
+            funding_8h_pct: -0.0085,
+            funding_z20: -1.12
+          },
+          range_context: {
+            val: 88400.0,
+            poc: 91050.0,
+            vah: 94000.0,
+            width_pct: 6.15,
+            poc_drift_pct: 0.41,
+            prior_low_rejections: 3,
+            prior_high_rejections: 3,
+            anchor_start_utc: "2026-12-16T04:00:00Z",
+            anchor_end_utc: "2026-12-23T00:00:00Z"
+          },
+          execution_plan: {
+            posture: "SPOT_BUY_TRANCHE (Accumulate BTC at VAL Reclaim)",
+            entry_zone_low: 88400.0,
+            entry_zone_high: 89520.0,
+            target_1_poc: 91050.0,
+            target_2_opposite: 93440.0,
+            invalidation_close_boundary: 88400.0,
+            invalidation_wick_extreme: 86800.0
+          },
+          reason: "All 4 gates passed with 9/10 confirmation inside outer 20% edge. Actionable spot setup."
+        },
+        {
+          protocol: "SUPREME_RANGE_BTC_4H",
+          version: "1.0.0",
+          close_time_ms: 1798012800000,
+          timestamp_utc: "2026-12-23T08:00:00Z",
+          timestamp_sgt: "2026-12-23 16:00 SGT",
+          direction: "LOW_SWEEP",
+          verdict: "HARD_VETO",
+          telemetry_degraded: false,
+          missing_telemetry: [],
+          gates: {
+            G1_range_valid: true,
+            G2_deviation_window: false,
+            G3_reclaim_close: false,
+            G4_macro_and_core_feed: true,
+            all_passed: false
+          },
+          score_total: null,
+          score_max: 10,
+          score_breakdown: {},
+          diagnostics: {
+            close: 86210.0,
+            bars_closed_outside: 5,
+            sweep_extreme: 85900.0,
+            atr14: 1340.0,
+            bar_atr_mult: 1.85,
+            failed_gates: ["G2_deviation_window", "G3_reclaim_close"]
+          },
+          range_context: {
+            val: 88400.0,
+            poc: 91050.0,
+            vah: 94000.0,
+            width_pct: 6.15,
+            poc_drift_pct: 0.41,
+            prior_low_rejections: 3,
+            prior_high_rejections: 2,
+            anchor_start_utc: "2026-12-15T12:00:00Z",
+            anchor_end_utc: "2026-12-22T08:00:00Z"
+          },
+          execution_plan: null,
+          reason: "Hard Veto triggered by G2_deviation_window, G3_reclaim_close. Stand aside."
+        },
+        {
+          protocol: "SUPREME_RANGE_BTC_4H",
+          version: "1.0.0",
+          close_time_ms: 1798012800000,
+          timestamp_utc: "2026-12-23T08:00:00Z",
+          timestamp_sgt: "2026-12-23 16:00 SGT",
+          direction: "NONE",
+          verdict: "NO_SETUP",
+          telemetry_degraded: false,
+          missing_telemetry: [],
+          gates: {},
+          score_total: null,
+          score_max: 10,
+          score_breakdown: {},
+          diagnostics: {
+            close: 91280.5,
+            atr14: 980.25,
+            range_position_pct: 51.44
+          },
+          range_context: {
+            val: 88400.0,
+            poc: 91050.0,
+            vah: 94000.0,
+            width_pct: 6.15,
+            poc_drift_pct: 0.38,
+            prior_low_rejections: 3,
+            prior_high_rejections: 3,
+            anchor_start_utc: "2026-12-16T04:00:00Z",
+            anchor_end_utc: "2026-12-23T04:00:00Z"
+          },
+          execution_plan: null,
+          reason: "Price closed inside Value Area with no qualifying boundary sweep. Default posture: STAND ASIDE."
+        }
+      ];
+
+      let currentPayload = null;
+      let copyValues = {};
+      let demoIndex = -1;
+      let toastTimer = null;
+
+      const $ = (id) => document.getElementById(id);
+
+      function fmtUsd(val) {
+        if (val === null || val === undefined || Number.isNaN(Number(val))) return "N/A";
+        return "$" + Number(val).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function fmtNum(val, dp = 2) {
+        if (val === null || val === undefined || Number.isNaN(Number(val))) return "N/A";
+        return Number(val).toFixed(dp);
+      }
+
+      function fmtPct(val, dp = 2) {
+        if (val === null || val === undefined || Number.isNaN(Number(val))) return "N/A";
+        const n = Number(val);
+        return `${n > 0 ? "+" : ""}${n.toFixed(dp)}%`;
+      }
+
+      function verdictTone(verdict) {
+        switch (verdict) {
+          case "VALID_RECLAIM":
+            return "tone-green";
+          case "WATCH_WAIT_RETEST":
+          case "BORDERLINE_WATCH":
+          case "WATCH_DEGRADED_FEED":
+            return "tone-amber";
+          case "HARD_VETO":
+          case "DEAD_CAT_REJECT":
+            return "tone-red";
+          default:
+            return "tone-slate";
+        }
+      }
+
+      function showToast(msg) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 1600);
+      }
+
+      async function copyText(value, label) {
+        if (!value || value === "N/A") return;
+        try {
+          await navigator.clipboard.writeText(String(value));
+          showToast(`Copied ${label}: ${value}`);
+        } catch (_) {
+          const ta = document.createElement("textarea");
+          ta.value = String(value);
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          showToast(`Copied ${label}: ${value}`);
+        }
+      }
+
+      function updateCountdown() {
+        const now = Date.now();
+        const fourH = 4 * 60 * 60 * 1000;
+        const nextClose = Math.ceil(now / fourH) * fourH;
+        const remSec = Math.max(0, Math.floor((nextClose - now) / 1000));
+        const h = String(Math.floor(remSec / 3600)).padStart(2, "0");
+        const m = String(Math.floor((remSec % 3600) / 60)).padStart(2, "0");
+        const s = String(remSec % 60).padStart(2, "0");
+        $("next-close-countdown").textContent = `Next 4H UTC Close: ${h}:${m}:${s}`;
+      }
+
+      function renderPayload(data, isDemo = false) {
+        currentPayload = isDemo ? {...data, simulated: true} : data;
+        $("track-close").hidden = !data.range_context?.vah;
+        copyValues = {};
+
+        const rc = data.range_context || {};
+        const diag = data.diagnostics || {};
+        const gates = data.gates || {};
+        const sb = data.score_breakdown || {};
+        const plan = data.verdict === "VALID_RECLAIM" && !data.telemetry_degraded
+          ? data.execution_plan : null;
+
+        $("protocol-ver").textContent = data.version ? `v${data.version}` : "v--";
+        $("banner-error").classList.remove("show");
+        $("banner-demo").classList.toggle("show", isDemo);
+        $("btn-demo").classList.toggle("active-demo", isDemo);
+        if (isDemo) {
+          $("demo-banner-text").textContent = `SIMULATED PREVIEW (${demoIndex + 1}/${DEMO_SCENARIOS.length}: ${data.verdict})`;
+        }
+
+        const closeMs = Number(data.close_time_ms || 0);
+        const ageMs = Date.now() - closeMs;
+        if (!isDemo && closeMs > 0 && ageMs > STALE_MS) {
+          const hrs = (ageMs / (60 * 60 * 1000)).toFixed(1);
+          $("stale-banner-text").textContent = `STALE DATA: Latest closed 4H bar is ${hrs}h old. Verify GitHub Actions schedule.`;
+          $("banner-stale").classList.add("show");
+        } else {
+          $("banner-stale").classList.remove("show");
+        }
+
+        if (data.telemetry_degraded) {
+          const miss = Array.isArray(data.missing_telemetry) && data.missing_telemetry.length
+            ? data.missing_telemetry.join(", ")
+            : "derivatives feed";
+          $("degraded-banner-text").textContent = `DEGRADED TELEMETRY (Capped at WATCH) — Missing: ${miss}`;
+          $("banner-degraded").classList.add("show");
+        } else {
+          $("banner-degraded").classList.remove("show");
+        }
+
+        $("ts-utc").textContent = data.timestamp_utc || "N/A";
+        $("ts-sgt").textContent = data.timestamp_sgt || "N/A";
+
+        const tone = verdictTone(data.verdict);
+        const heroCard = $("hero-card");
+        heroCard.className = `card hero-card ${tone}`;
+
+        const vBadge = $("verdict-badge");
+        vBadge.className = `verdict-badge ${tone}`;
+        vBadge.textContent = (isDemo ? "PREVIEW · " : "") + (data.verdict || "UNKNOWN");
+
+        const dirChip = $("dir-chip");
+        dirChip.textContent = `DIR: ${data.direction || "NONE"}`;
+        dirChip.className = "chip" + (data.direction === "LOW_SWEEP" ? " dir-low" : data.direction === "HIGH_SWEEP" ? " dir-high" : "");
+
+        const scoreMax = data.score_max ?? 10;
+        const scoreStr = data.score_total !== null && data.score_total !== undefined
+          ? `${data.score_total} / ${scoreMax}`
+          : "N/A";
+        $("score-chip").textContent = `HEURISTIC: ${scoreStr}`;
+        $("close-price").textContent = fmtUsd(diag.close);
+        $("atr-summary").textContent = `ATR14: ${fmtUsd(diag.atr14)}`;
+        $("reason-text").textContent = data.reason || "No status summary provided.";
+
+        for (const event of [diag.retest,diag.pending_retest]) {
+          if (event) $("reason-text").textContent += " · " + event.direction + " retest " + event.status +
+            " · Frozen box " + fmtUsd(event.val) + " – " + fmtUsd(event.vah) +
+            (event.avwap != null ? " · AVWAP " + fmtUsd(event.avwap) : " · Due " + event.due_utc);
+        }
+        $("lvl-val").textContent = fmtUsd(rc.val);
+        $("lvl-poc").textContent = fmtUsd(rc.poc);
+        $("lvl-vah").textContent = fmtUsd(rc.vah);
+        copyValues.val = rc.val;
+        copyValues.poc = rc.poc;
+        copyValues.vah = rc.vah;
+
+        $("meta-width").textContent = rc.width_pct !== undefined ? `${fmtNum(rc.width_pct, 2)}%` : "N/A";
+        $("meta-drift").textContent = rc.poc_drift_pct !== undefined ? fmtPct(rc.poc_drift_pct, 2) : "N/A";
+        $("meta-rej").textContent = (rc.prior_low_rejections !== undefined && rc.prior_high_rejections !== undefined)
+          ? `${rc.prior_low_rejections} / ${rc.prior_high_rejections}`
+          : "N/A";
+
+        const width = (Number(rc.vah) - Number(rc.val));
+        if (width > 0 && Number.isFinite(Number(rc.val))) {
+          const pocPct = Math.max(0, Math.min(100, ((Number(rc.poc) - Number(rc.val)) / width) * 100));
+          $("track-poc").style.left = `${pocPct}%`;
+
+          if (diag.close !== undefined && diag.close !== null) {
+            const rawPos = ((Number(diag.close) - Number(rc.val)) / width) * 100;
+            const clamped = Math.max(0, Math.min(100, rawPos));
+            $("track-close").style.left = `${clamped}%`;
+            const tag = rawPos < 0 ? `BELOW VAL (${rawPos.toFixed(1)}%)`
+              : rawPos > 100 ? `ABOVE VAH (${rawPos.toFixed(1)}%)`
+              : `CLOSE (${rawPos.toFixed(1)}%)`;
+            $("track-close-tag").textContent = tag;
+            $("track-close-tag").style.transform = clamped > 75 ? "translateX(-50%)" : clamped < 25 ? "translateX(50%)" : "";
+            $("meta-pos").textContent = `${rawPos.toFixed(1)}%`;
+          } else {
+            $("meta-pos").textContent = "N/A";
+          }
+
+          if (diag.sweep_avwap !== undefined && diag.sweep_avwap !== null) {
+            const avPct = Math.max(0, Math.min(100, ((Number(diag.sweep_avwap) - Number(rc.val)) / width) * 100));
+            $("track-avwap").style.left = `${avPct}%`;
+            $("track-avwap").style.display = "block";
+          } else {
+            $("track-avwap").style.display = "none";
+          }
+        } else {
+          $("meta-pos").textContent = "N/A";
+          $("track-avwap").style.display = "none";
+        }
+
+        $("anchor-window").textContent = rc.anchor_start_utc && rc.anchor_end_utc
+          ? `Frozen Window (UTC): ${rc.anchor_start_utc} → ${rc.anchor_end_utc}`
+          : "Frozen Window (UTC): N/A";
+
+        const gatesGrid = $("gates-grid");
+        gatesGrid.innerHTML = "";
+        const hasGates = Object.keys(gates).length > 0;
+        const overallEl = $("gates-overall");
+        if (!hasGates) {
+          overallEl.className = "gate-pill pill-idle";
+          overallEl.textContent = data.verdict === "NO_SETUP" ? "IDLE (NO SWEEP)" : "N/A";
+        } else if (gates.all_passed === null) {
+          overallEl.className = "gate-pill pill-idle";
+          overallEl.textContent = "UNKNOWN";
+        } else if (gates.all_passed) {
+          overallEl.className = "gate-pill pill-pass";
+          overallEl.textContent = "4 / 4 PASS";
+        } else {
+          overallEl.className = "gate-pill pill-fail";
+          overallEl.textContent = "HARD VETO";
+        }
+
+        GATE_DEFS.forEach((g) => {
+          const row = document.createElement("div");
+          row.className = "gate-item";
+          const name = document.createElement("span");
+          name.className = "gate-name";
+          name.textContent = g.label;
+
+          const pill = document.createElement("span");
+          if (!hasGates || gates[g.key] == null) {
+            pill.className = "gate-pill pill-idle";
+            pill.textContent = hasGates ? "UNKNOWN" : "IDLE";
+          } else if (gates[g.key]) {
+            pill.className = "gate-pill pill-pass";
+            pill.textContent = "PASS";
+          } else {
+            pill.className = "gate-pill pill-fail";
+            pill.textContent = "FAIL";
+          }
+
+          row.appendChild(name);
+          row.appendChild(pill);
+          gatesGrid.appendChild(row);
+        });
+
+        const hasScore = data.score_total !== null && data.score_total !== undefined;
+        $("score-header-val").textContent = hasScore ? `${data.score_total} / ${scoreMax}` : "N/A / 10";
+        const fillEl = $("score-summary-fill");
+        const pct = hasScore ? Math.max(0, Math.min(100, (data.score_total / scoreMax) * 100)) : 0;
+        fillEl.style.width = `${pct}%`;
+        fillEl.style.background = !hasScore ? "var(--slate)"
+          : data.score_total >= 8 ? "var(--green)"
+          : data.score_total >= 6 ? "var(--amber)"
+          : "var(--red)";
+
+        const scoreList = $("score-list");
+        scoreList.innerHTML = "";
+        SCORE_DEFS.forEach((item) => {
+          const pts = hasScore && sb[item.key] !== undefined ? Number(sb[item.key]) : null;
+          const row = document.createElement("div");
+          row.className = "score-row";
+
+          const top = document.createElement("div");
+          top.className = "score-row-top";
+          const lbl = document.createElement("span");
+          lbl.className = "score-name";
+          lbl.textContent = item.label;
+
+          const pEl = document.createElement("span");
+          pEl.className = "score-pts";
+          pEl.textContent = pts !== null ? `+${pts} / ${item.max}` : `-- / ${item.max}`;
+          pEl.style.color = pts === null ? "var(--muted)"
+            : pts === item.max ? "var(--green)"
+            : pts > 0 ? "var(--amber)"
+            : "var(--red)";
+
+          top.appendChild(lbl);
+          top.appendChild(pEl);
+
+          const barBg = document.createElement("div");
+          barBg.className = "score-bar-bg";
+          const barFill = document.createElement("div");
+          barFill.className = "score-bar-fill";
+          barFill.style.width = pts !== null ? `${(pts / item.max) * 100}%` : "0%";
+          barFill.style.background = pts === item.max ? "var(--green)" : pts > 0 ? "var(--amber)" : "var(--slate)";
+          barBg.appendChild(barFill);
+
+          const sub = document.createElement("div");
+          sub.className = "score-sub";
+          sub.textContent = hasScore ? item.meta(diag) : "Not scored (awaiting sweep or halted at Stage 1)";
+
+          row.appendChild(top);
+          row.appendChild(barBg);
+          row.appendChild(sub);
+          scoreList.appendChild(row);
+        });
+
+        const planCard = $("plan-card");
+        if (plan) {
+          planCard.classList.remove("hidden");
+          $("plan-posture").textContent = plan.posture || "N/A";
+          $("plan-entry").textContent = `${fmtUsd(plan.entry_zone_low)}  —  ${fmtUsd(plan.entry_zone_high)}`;
+          $("plan-t1").textContent = fmtUsd(plan.target_1_poc);
+          $("plan-t2").textContent = fmtUsd(plan.target_2_opposite);
+          $("plan-inv-close").textContent = fmtUsd(plan.invalidation_close_boundary);
+          $("plan-inv-wick").textContent = fmtUsd(plan.invalidation_wick_extreme);
+
+          copyValues.entry_zone = `${plan.entry_zone_low}-${plan.entry_zone_high}`;
+          copyValues.target_1_poc = plan.target_1_poc;
+          copyValues.target_2_opposite = plan.target_2_opposite;
+          copyValues.invalidation_close_boundary = plan.invalidation_close_boundary;
+          copyValues.invalidation_wick_extreme = plan.invalidation_wick_extreme;
+        } else {
+          planCard.classList.add("hidden");
+        }
+
+        const diagTable = $("diag-table");
+        diagTable.innerHTML = "";
+        const entries = Object.entries(diag).flatMap(([k,v]) =>
+          v && typeof v === "object" && !Array.isArray(v)
+          ? Object.entries(v).map(([label,value])=>[k+"."+label, typeof value === "object" && value ? JSON.stringify(value) : value])
+          : [[k,v]]);
+        if (entries.length === 0) {
+          const tr = document.createElement("tr");
+          tr.innerHTML = "<td>status</td><td>N/A</td>";
+          diagTable.appendChild(tr);
+        } else {
+          entries.forEach(([k, v]) => {
+            const tr = document.createElement("tr");
+            const td1 = document.createElement("td");
+            td1.textContent = k;
+            const td2 = document.createElement("td");
+            td2.textContent = v === null || v === undefined ? "N/A" : Array.isArray(v) ? v.join(", ") : String(v);
+            tr.appendChild(td1);
+            tr.appendChild(td2);
+            diagTable.appendChild(tr);
+          });
+        }
+        $("raw-json").textContent = JSON.stringify(currentPayload, null, 2);
+      }
+
+      function renderUnavailable(errMsg) {
+        renderPayload({verdict:"DATA_UNAVAILABLE", diagnostics:{},range_context:{}});
+        currentPayload = null;
+        $("raw-json").textContent = "Unavailable";
+        $("banner-demo").classList.remove("show");
+        $("btn-demo").classList.remove("active-demo");
+        $("banner-stale").classList.remove("show");
+        $("banner-degraded").classList.remove("show");
+        $("error-banner-text").textContent = `DATA UNAVAILABLE — ${errMsg}`;
+        $("banner-error").classList.add("show");
+
+        $("hero-card").className = "card hero-card tone-red";
+        $("verdict-badge").className = "verdict-badge tone-red";
+        $("verdict-badge").textContent = "DATA UNAVAILABLE";
+        $("dir-chip").textContent = "DIR: N/A";
+        $("score-chip").textContent = "SCORE: N/A";
+        $("close-price").textContent = "N/A";
+        $("ts-utc").textContent = "N/A";
+        $("ts-sgt").textContent = "N/A";
+        $("reason-text").textContent = "Could not load ./output/latest_signal.json. Run python run_protocol.py run, serve via HTTP/GitHub Pages, or tap Preview States.";
+        $("plan-card").classList.add("hidden");
+      }
+
+      async function fetchLiveSignal() {
+        demoIndex = -1;
+        $("btn-refresh").textContent = "Loading...";
+        try {
+          const url = `${JSON_URL}?t=${Date.now()}`;
+          const resp = await fetch(url, { cache: "no-store" });
+          if (!resp.ok) throw new Error(`HTTP ${resp.status} loading ${JSON_URL}`);
+          const data = await resp.json();
+          if (demoIndex !== -1) return;
+          const latest = Math.floor(Date.now()/STALE_MS)*STALE_MS;
+          if (data.protocol !== "SUPREME_RANGE_BTC_4H" || data.close_time_ms !== latest ||
+              Date.parse(data.timestamp_utc) !== latest || !data.timestamp_sgt ||
+              (data.verdict === "VALID_RECLAIM" && (data.gates?.all_passed !== true ||
+              data.telemetry_degraded !== false || !data.execution_plan || !(data.score_total >= 8))))
+            throw Error("Stale, future or inconsistent signal");
+          renderPayload(data, false);
+        } catch (err) {
+          if (demoIndex === -1) renderUnavailable(err.message || "Network or file access error");
+        } finally {
+          $("btn-refresh").textContent = "Refresh";
+        }
+      }
+
+      $("btn-refresh").addEventListener("click", fetchLiveSignal);
+      $("btn-exit-demo").addEventListener("click", fetchLiveSignal);
+      $("btn-demo").addEventListener("click", () => {
+        demoIndex = (demoIndex + 1) % DEMO_SCENARIOS.length;
+        renderPayload(DEMO_SCENARIOS[demoIndex], true);
+      });
+      $("btn-copy-json").addEventListener("click", () => {
+        if (currentPayload) copyText(JSON.stringify(currentPayload, null, 2), "Raw JSON");
+      });
+
+      document.querySelectorAll("[data-copy-id]").forEach((el) => {
+        el.addEventListener("click", () => {
+          const key = el.getAttribute("data-copy-id");
+          if (copyValues[key] !== undefined && copyValues[key] !== null) {
+            copyText(copyValues[key], key.toUpperCase());
+          }
+        });
+      });
+
+      updateCountdown();
+      setInterval(() => {
+        updateCountdown();
+        if (demoIndex === -1 && currentPayload && Date.now()-currentPayload.close_time_ms >= STALE_MS)
+          renderUnavailable("Signal expired. Refresh after the latest close.");
+      }, 1000);
+      fetchLiveSignal();
+    })();
+  </script>
+</body>
+</html>
