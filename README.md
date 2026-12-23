@@ -42,7 +42,7 @@ Only an explicit --telegram on a run with a new-close verdict or direction trans
 
 **This repository and its history are public.** The scheduled job records public market candles, model output, SQLite state and the market evaluation audit here. Never commit private trading decisions, personal details, credentials or overrides. Keep all three fields in data/overrides.json null. Use a separate private copy for any manual checks. The public workflow does not enable messaging, place trades or use exchange credentials.
 
-In Settings → Pages select GitHub Actions. Set the Actions repository variable SUPREME_RANGE_ENABLED to true, allow the workflow to write contents on main and permit the github-pages environment to deploy from main. Run Supreme Range BTC 4H manually on main for the first evaluation. The first run seeds history from public feeds. Later runs request minute 02 after each four-hour UTC boundary and replay persisted history. Scheduling can be delayed or skipped.
+In Settings → Pages select GitHub Actions. Set the Actions repository variable SUPREME_RANGE_ENABLED to true, allow the workflow to write contents on main and permit the github-pages environment to deploy from main. Run Supreme Range BTC 4H manually on main for the first evaluation. The first run seeds history from public feeds. Later runs request minute 11 after each four-hour UTC boundary and replay persisted history. Scheduling can be delayed or skipped.
 
 Only a successful evaluation and state push stage index.html and output/latest_signal.json for Pages. The deploy job has Pages and OIDC permissions. Never use the repository root as a Pages source. Spot failure records unavailability in the repository and stops deployment. Earlier dashboard data expires at the next cutoff.
 
@@ -52,4 +52,6 @@ Copy Data Packet creates a read-only text snapshot locally from the loaded signa
 
 Pack numbers count distinct evaluated UTC four-hour cutoffs in the persisted SQLite history, starting at 1. An unavailable evaluation counts. Skipped slots have no number. A same-close correction retains its number and adds an audit revision. Identical retries keep the original revision timestamps. Keep the database to preserve numbering.
 
-The clock shows each instant in UTC and Singapore time. The next close is the next strict four-hour boundary. The next requested update is the upcoming minute 02 slot, including the short wait immediately after a close. The schedule does not indicate successful publication. Refresh to load a later signal.
+The clock shows each instant in UTC and Singapore time. The next close is the next strict four-hour boundary. The next requested update is the upcoming minute 11 slot, including the wait immediately after a close. The schedule does not indicate successful publication. Refresh to load a later signal.
+
+The six UTC requests are 00:11, 04:11, 08:11, 12:11, 16:11 and 20:11. In Singapore these are 08:11, 12:11, 16:11, 20:11, 00:11 and 04:11 respectively. The final two fall on the next Singapore date. Minute 11 reduces exposure to start-of-hour congestion. It does not move candle boundaries or extend freshness. Verify automation by looking for the schedule event in Actions, separately from manual workflow_dispatch runs.

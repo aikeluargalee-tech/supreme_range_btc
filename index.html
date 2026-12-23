@@ -1230,8 +1230,9 @@
 
       function schedule(now, cutoff) {
         const slot = Math.floor(now/STALE_MS)*STALE_MS;
-        const close = slot+STALE_MS, due = slot+120000;
-        const update = now < due ? due : close+120000;
+        const offset = 11 * 60000; // UTC cron minute in supreme_range_4h.yml
+        const close = slot+STALE_MS, due = slot+offset;
+        const update = now < due ? due : close+offset;
         const pending = cutoff === slot ? "" : now < due
           ? "Awaiting current cutoff · requested "+dual(due)
           : "Current cutoff pending or unavailable · scheduled "+dual(due);
