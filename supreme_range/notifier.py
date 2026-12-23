@@ -1,12 +1,18 @@
-from .models import EvaluationResult
+from .models import EvaluationResult, format_dual_timestamps
 
 
 def render_markdown_report(
     result: EvaluationResult, prev_verdict: str | None = None
 ) -> str:
+    def dual(ms):
+        return " / ".join(format_dual_timestamps(ms)) if ms else "unknown"
+
     lines = [
         "# Supreme Range BTC 4H Protocol Report",
         "",
+        f"- **Pack #{result.pack_number or 'N/A'}** · v{result.version}",
+        f"- Collection started {dual(result.collection_started_ms)}",
+        f"- Generated {dual(result.generated_ms)}",
         f"- **Evaluation cutoff (UTC):** `{result.timestamp_utc}`",
         f"- **Evaluation cutoff (SGT):** `{result.timestamp_sgt}`",
         f"- **Verdict:** **{result.verdict}** (Prev: `{prev_verdict or 'NONE'}`)",

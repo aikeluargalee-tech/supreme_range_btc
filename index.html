@@ -656,6 +656,12 @@
     @media(max-width:440px){.range-levels{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.level-tile{padding:8px 4px}.level-tile-val{font-size:clamp(10px,3.2vw,14px);overflow-wrap:anywhere}}
     #diag-table {table-layout:fixed;width:100%;overflow-wrap:anywhere}
     .hidden { display: none !important; }
+    .schedule {display:grid;gap:5px;line-height:1.45;font-size:13px;overflow-wrap:anywhere}
+    .schedule small,#pack-footer {color:#abc0d6}
+    #pack-id {font-weight:800;color:#91ceff}
+    #btn-packet {background:#8ed4ff;color:#071725;font-weight:800;padding:12px;width:100%;margin-top:5px}
+    #btn-packet:disabled {opacity:.55}
+    #pending {color:#ffd082}
   </style>
 </head>
 <body>
@@ -666,13 +672,22 @@
           Supreme Range BTC 4H
           <span class="ver-pill" id="protocol-ver">v--</span>
         </div>
-        <div class="brand-sub" id="next-close-countdown">Next 4H UTC Close: --:--:--</div>
+        <div class="brand-sub" id="next-close-countdown">Next 4H close in --:--:--</div>
       </div>
       <div class="controls">
         <button id="btn-refresh" type="button">Refresh</button>
         <button id="btn-demo" type="button">Preview States</button>
       </div>
     </header>
+    <section class="card schedule">
+      <strong id="pack-id">Loading…</strong>
+      <small id="generated"></small>
+      <strong>Next 4H close</strong><div id="next-close"></div>
+      <strong>Next scheduled update</strong><div id="next-update"></div>
+      <small>GitHub Actions may delay or skip a run.</small>
+      <div id="pending"></div>
+      <button id="btn-packet" type="button" disabled>Copy Data Packet</button>
+    </section>
 
     <div id="banner-demo" class="banner info">
       <span id="demo-banner-text">SIMULATED PREVIEW — Not live output/latest_signal.json</span>
@@ -842,6 +857,7 @@
         <pre class="raw-json" id="raw-json">{}</pre>
       </div>
     </details>
+    <footer id="pack-footer"></footer>
   </div>
 
   <div class="toast" id="toast">Copied</div>
@@ -1094,31 +1110,99 @@
         if (!value || value === "N/A") return;
         try {
           await navigator.clipboard.writeText(String(value));
-          showToast(`Copied ${label}: ${value}`);
+          showToast("Copied "+label);
         } catch (_) {
           const ta = document.createElement("textarea");
           ta.value = String(value);
           document.body.appendChild(ta);
           ta.select();
-          document.execCommand("copy");
-          document.body.removeChild(ta);
-          showToast(`Copied ${label}: ${value}`);
+          try { showToast(document.execCommand("copy") ? "Copied "+label : "Clipboard blocked"); }
+          catch { showToast("Clipboard blocked"); }
+          finally { ta.remove(); }
         }
       }
 
+      function dual(ms) {
+        if (!Number.isFinite(ms)) return "N/A";
+        const iso = n => new Date(n).toISOString().slice(0,19).replace("T"," ");
+        return iso(ms)+" UTC · "+iso(ms+28800000)+" SGT";
+      }
+
+      function schedule(now, cutoff) {
+        const slot = Math.floor(now/STALE_MS)*STALE_MS;
+        const close = slot+STALE_MS, due = slot+120000;
+        const update = now < due ? due : close+120000;
+        const pending = cutoff === slot ? "" : now < due
+          ? "Awaiting current cutoff · requested "+dual(due)
+          : "Current cutoff pending or unavailable · scheduled "+dual(due);
+        return {slot,close,update,pending};
+      }
+
+      function packet(d, now) {
+        if (!d || d.simulated) return "";
+        const {slot,close,update,pending} = schedule(now,d.close_time_ms);
+        const stale = d.close_time_ms !== slot;
+        const diag = d.diagnostics || {};
+        const {observations,sources,...other} = diag;
+        const val = x => x == null ? "N/A (unknown)" : typeof x === "object"
+          ? JSON.stringify(x, (k,v)=>v===null ? "unknown" : v) : String(x);
+        const fields = obj => Object.entries(obj||{}).map(([k,v])=>k+" = "+val(v)).join("\n") || "N/A";
+        const freshness = stale ? "STALE · historical only, no action" :
+          d.verdict==="DATA_UNAVAILABLE" ? "DATA UNAVAILABLE" : "Current 4H cutoff";
+        return [
+          "# Supreme Range BTC · Pack #"+(d.pack_number ?? "N/A")+" · v"+d.version,
+          freshness+" · "+(d.telemetry_degraded ? "DEGRADED" : "telemetry complete"),
+          "4H cutoff "+dual(d.close_time_ms),
+          "Collection started "+dual(d.collection_started_ms),
+          "Generated "+dual(d.generated_ms),
+          "Copied "+dual(now)+" · cutoff age "+Math.floor((now-d.close_time_ms)/1000)+" s",
+          "Next close "+dual(close), pending,
+          "Next scheduled update "+dual(update)+" · GitHub Actions may delay or skip",
+          "\n## Observations · descriptive only",
+          "Binance Vision BTCUSDT spot · OKX BTC-USDT-SWAP perpetual",
+          "Spot OHLC in USDT, volume and buy minus sell taker deltas in BTC over the closed 4H.",
+          "Coin OI in BTC vs prior 4H snapshot. Settled funding is a decimal per 8H.",
+          fields(observations),
+          "\n## Coverage · accepted records and latest timestamps",
+          "Spot close · taker and OI period opens · funding settlement",
+          fields(sources),
+          "\n## Frozen 42-bar range · USDT", fields(d.range_context),
+          "\n## Protocol · unvalidated heuristic, not probability",
+          d.verdict+" · "+d.direction+" · "+d.reason,
+          "Missing required inputs = "+val(d.missing_telemetry),
+          ...[...GATE_DEFS,{key:"all_passed"}].map(g=>g.key+" = "+val(d.gates?.[g.key])),
+          "Score = "+(d.score_total ?? "N/A (unscored)")+" / "+d.score_max,
+          ...SCORE_DEFS.map(s=>s.key+" = "+(d.score_breakdown?.[s.key] ?? "N/A (unscored)")+" / "+s.max),
+          "\n## Diagnostics and retest evidence", fields(other),
+          "Spot plan = "+(stale ? "withheld (stale)" : val(d.execution_plan)),
+          "\nFor AI Q&A: identify the pack and cutoff first. Separate observed facts from heuristics.",
+          "Flag stale or missing inputs. Read-only analysis, no orders or invented values. Ask follow-up questions."
+        ].filter(Boolean).join("\n");
+      }
+
+      let expired = null;
       function updateCountdown() {
         const now = Date.now();
-        const fourH = 4 * 60 * 60 * 1000;
-        const nextClose = Math.ceil(now / fourH) * fourH;
-        const remSec = Math.max(0, Math.floor((nextClose - now) / 1000));
-        const h = String(Math.floor(remSec / 3600)).padStart(2, "0");
-        const m = String(Math.floor((remSec % 3600) / 60)).padStart(2, "0");
-        const s = String(remSec % 60).padStart(2, "0");
-        $("next-close-countdown").textContent = `Next 4H UTC Close: ${h}:${m}:${s}`;
+        const d = currentPayload || expired;
+        const demo = d?.simulated;
+        const {close,update,pending} = schedule(now,demo ? null : d?.close_time_ms);
+        const seconds = Math.ceil((close-now)/1000);
+        $("next-close-countdown").textContent = "Next 4H close in "+new Date(seconds*1000).toISOString().slice(11,19);
+        $("next-close").textContent = dual(close);
+        $("next-update").textContent = dual(update);
+        $("pending").textContent = demo ? "Simulated preview · schedule uses current time" : pending;
+        const id = demo ? "SIMULATED" : d?.pack_number ? "Pack #"+d.pack_number : "Pack unavailable";
+        $("pack-id").textContent = (expired ? "STALE · " : "")+id;
+        $("pack-footer").textContent = $("pack-id").textContent+" · one number per evaluated 4H cutoff";
+        $("generated").textContent = "Generated · "+dual(d?.generated_ms);
+        $("btn-packet").disabled = !d || !!demo;
+        $("btn-packet").textContent = expired ? "Copy Stale Data Packet" : "Copy Data Packet";
       }
 
       function renderPayload(data, isDemo = false) {
+        expired = null;
         currentPayload = isDemo ? {...data, simulated: true} : data;
+        updateCountdown();
         $("track-close").hidden = !data.range_context?.vah;
         copyValues = {};
 
@@ -1372,9 +1456,11 @@
         $("raw-json").textContent = JSON.stringify(currentPayload, null, 2);
       }
 
-      function renderUnavailable(errMsg) {
+      function renderUnavailable(errMsg, historical=null) {
         renderPayload({verdict:"DATA_UNAVAILABLE", diagnostics:{},range_context:{}});
         currentPayload = null;
+        expired = historical;
+        updateCountdown();
         $("raw-json").textContent = "Unavailable";
         $("banner-demo").classList.remove("show");
         $("btn-demo").classList.remove("active-demo");
@@ -1405,11 +1491,13 @@
           const data = await resp.json();
           if (demoIndex !== -1) return;
           const latest = Math.floor(Date.now()/STALE_MS)*STALE_MS;
-          if (data.protocol !== "SUPREME_RANGE_BTC_4H" || data.close_time_ms !== latest ||
-              Date.parse(data.timestamp_utc) !== latest || !data.timestamp_sgt ||
+          if (data.protocol !== "SUPREME_RANGE_BTC_4H" || !Number.isSafeInteger(data.close_time_ms) ||
+              data.close_time_ms > latest || data.close_time_ms % STALE_MS ||
+              Date.parse(data.timestamp_utc) !== data.close_time_ms || !data.timestamp_sgt ||
               (data.verdict === "VALID_RECLAIM" && (data.gates?.all_passed !== true ||
               data.telemetry_degraded !== false || !data.execution_plan || !(data.score_total >= 8))))
             throw Error("Stale, future or inconsistent signal");
+          if (data.close_time_ms < latest) return renderUnavailable("Stale packet · historical only",data);
           renderPayload(data, false);
         } catch (err) {
           if (demoIndex === -1) renderUnavailable(err.message || "Network or file access error");
@@ -1418,6 +1506,9 @@
         }
       }
 
+      $("btn-packet").addEventListener("click", () => {
+        copyText(packet(currentPayload || expired, Date.now()), "Data Packet");
+      });
       $("btn-refresh").addEventListener("click", fetchLiveSignal);
       $("btn-exit-demo").addEventListener("click", fetchLiveSignal);
       $("btn-demo").addEventListener("click", () => {
@@ -1441,7 +1532,7 @@
       setInterval(() => {
         updateCountdown();
         if (demoIndex === -1 && currentPayload && Date.now()-currentPayload.close_time_ms >= STALE_MS)
-          renderUnavailable("Signal expired. Refresh after the latest close.");
+          renderUnavailable("Signal expired. Refresh after the latest close.",currentPayload);
       }, 1000);
       fetchLiveSignal();
     })();

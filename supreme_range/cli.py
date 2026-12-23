@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+from dataclasses import replace
 import json
 import logging
 import sys
@@ -22,6 +23,30 @@ def _configure_logging(verbose: bool) -> None:
         level=logging.DEBUG if verbose else logging.INFO,
         format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
     )
+
+
+def observations(bundle, bars, cutoff):
+    """Descriptive feed facts only. Never used by the scoring engine."""
+    bar = bars[-1] if bars and bars[-1].close_time_ms == cutoff else None
+    oi = bundle.oi_btc_by_open_ms
+    current, prior = oi.get(cutoff - H), oi.get(cutoff - 2 * H)
+    return {
+        "spot_open_usdt": bar.open if bar else None,
+        "spot_high_usdt": bar.high if bar else None,
+        "spot_low_usdt": bar.low if bar else None,
+        "spot_close_usdt": bar.close if bar else None,
+        "spot_volume_btc": bar.volume if bar else None,
+        "spot_taker_delta_btc": bar.spot_delta_btc if bar else None,
+        "perp_taker_delta_btc": bundle.perp_deltas_by_open_ms.get(cutoff - H),
+        "oi_btc": current,
+        "prior_oi_btc": prior,
+        "oi_change_4h_pct": 100 * (current - prior) / prior
+        if prior and current is not None
+        else None,
+        "settled_funding_8h_fraction": bundle.funding_rates[-1]
+        if bundle.funding_rates
+        else None,
+    }
 
 
 def cmd_run(args: argparse.Namespace) -> int:
@@ -72,6 +97,11 @@ def cmd_run(args: argparse.Namespace) -> int:
             accepted=info.get("accepted", 0),
         )
     result.diagnostics["sources"] = sources
+    result.diagnostics["observations"] = observations(bundle, bars, cutoff)
+    generated = int(time.time() * 1000)
+    if generated // H * H != cutoff:
+        raise RuntimeError("Close changed during evaluation. Retry.")
+    result = replace(result, collection_started_ms=now, generated_ms=generated)
     result, transition, _ = storage.record(result, bars)
     notify_transition(result, transition, enabled=args.telegram)
     utc, sgt = format_dual_timestamps(now)

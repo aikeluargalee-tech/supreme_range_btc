@@ -123,6 +123,9 @@ class EvaluationResult:
     range_context: dict[str, Any]
     execution_plan: dict[str, Any] | None
     reason: str
+    pack_number: int | None = None
+    collection_started_ms: int | None = None
+    generated_ms: int | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)

@@ -1,4 +1,4 @@
-# Supreme Range BTC • v1.1.1
+# Supreme Range BTC • v1.2.0
 
 Read-only BTC/USDT spot swing companion. Python 3.10+ standard library and self-contained HTML. No trading, exchange credentials or leverage. Optional alerts are off by default. The score is an unvalidated heuristic. No performance claims.
 
@@ -45,3 +45,11 @@ Only an explicit --telegram on a run with a new-close verdict or direction trans
 In Settings → Pages select GitHub Actions. Set the Actions repository variable SUPREME_RANGE_ENABLED to true, allow the workflow to write contents on main and permit the github-pages environment to deploy from main. Run Supreme Range BTC 4H manually on main for the first evaluation. The first run seeds history from public feeds. Later runs request minute 02 after each four-hour UTC boundary and replay persisted history. Scheduling can be delayed or skipped.
 
 Only a successful evaluation and state push stage index.html and output/latest_signal.json for Pages. The deploy job has Pages and OIDC permissions. Never use the repository root as a Pages source. Spot failure records unavailability in the repository and stops deployment. Earlier dashboard data expires at the next cutoff.
+
+## Data packets
+
+Copy Data Packet creates a read-only text snapshot locally from the loaded signal. It includes the evaluation cutoff, collection start, generation and copy times, descriptive observations, source coverage, gates and any scored criteria. Unknown inputs stay unknown. Expired packets are labeled historical and omit the plan. Simulated previews cannot copy a data packet. Copy Raw JSON remains separate. No packet is automatically sent to an AI service.
+
+Pack numbers count distinct evaluated UTC four-hour cutoffs in the persisted SQLite history, starting at 1. An unavailable evaluation counts. Skipped slots have no number. A same-close correction retains its number and adds an audit revision. Identical retries keep the original revision timestamps. Keep the database to preserve numbering.
+
+The clock shows each instant in UTC and Singapore time. The next close is the next strict four-hour boundary. The next requested update is the upcoming minute 02 slot, including the short wait immediately after a close. The schedule does not indicate successful publication. Refresh to load a later signal.

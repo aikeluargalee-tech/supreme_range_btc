@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 import os
 import sqlite3
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from pathlib import Path
 
 from .config import RuntimePaths
@@ -107,6 +107,33 @@ class ProtocolStorage:
                 ).fetchone()
                 pending = json.loads(prior[0])["diagnostics"].get("pending_retest")
                 result = observe(result, pending, bars)
+            # evaluations has one immutable key per observed cutoff. Count only
+            # existing earlier rows, including pre-upgrade rows and unavailable runs.
+            earlier = db.execute(
+                "SELECT COUNT(*) FROM evaluations WHERE close_time_ms < ?", (t,)
+            ).fetchone()[0]
+            result = replace(result, pack_number=earlier + 1)
+            if last == t:
+                previous_body = json.loads(
+                    db.execute(
+                        "SELECT payload_json FROM evaluations WHERE close_time_ms=?",
+                        (t,),
+                    ).fetchone()[0]
+                )
+                if (
+                    result.collection_started_ms is not None
+                    and result.collection_started_ms
+                    < (previous_body.get("collection_started_ms") or 0)
+                ):
+                    raise ValueError("superseded collection")
+                # Exact retries reuse the first observation times for that revision.
+                stable = replace(
+                    result,
+                    collection_started_ms=previous_body.get("collection_started_ms"),
+                    generated_ms=previous_body.get("generated_ms"),
+                )
+                if stable.to_dict() == previous_body:
+                    result = stable
             body = json.dumps(result.to_dict(), indent=2, allow_nan=False)
             latest = db.execute(
                 "SELECT payload FROM audit ORDER BY id DESC LIMIT 1"
@@ -135,6 +162,7 @@ class ProtocolStorage:
                     ),
                 )
             state = dict(
+                pack_number=result.pack_number,
                 last_close_time_ms=t,
                 last_timestamp_utc=result.timestamp_utc,
                 last_timestamp_sgt=result.timestamp_sgt,
