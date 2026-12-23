@@ -662,40 +662,138 @@
     #btn-packet {background:#8ed4ff;color:#071725;font-weight:800;padding:12px;width:100%;margin-top:5px}
     #btn-packet:disabled {opacity:.55}
     #pending {color:#ffd082}
+    :root {--muted:#aabbd0;--aqua:#76e5d1}
+    body {background:linear-gradient(155deg,#102333 0,#09121f 35%,#09121f);min-height:100vh}
+    .app {max-width:880px;gap:10px;font-variant-numeric:tabular-nums}
+    .app * {min-width:0}
+    [hidden] {display:none!important}
+    :focus-visible {outline:3px solid #fcd34d;outline-offset:3px}
+    .mast,.identity,.context,.secondary,.timing>div {display:flex;justify-content:space-between;align-items:center;gap:10px}
+    .identity svg {color:var(--aqua)}
+    h1,h2,p {margin:0}
+    h1 {font-size:19px;letter-spacing:-.55px}
+    .sub,.context,.timing,.secondary,.legend {font-size:12px;color:var(--muted)}
+    .context {justify-content:flex-start;flex-wrap:wrap;gap:4px 10px}
+    #pack-id {color:var(--aqua)}
+    button {min-height:42px}
+    #brief,.technical {display:grid;gap:10px}
+    .tile {padding:15px 16px;border:1px solid #28394d;border-radius:16px;background:#111e2e;overflow-wrap:anywhere}
+    .tile h2 {font-size:12px;font-weight:650;color:#b3c6da;letter-spacing:.04em;margin-bottom:5px}
+    .tile p,#map-note {font-size:14px;line-height:1.45;color:#dfebfa}
+    .market {background:linear-gradient(118deg,#153647,#112537);display:grid;grid-template-columns:1fr auto;align-items:center}
+    .market h2 {grid-column:1/-1}
+    #position {font-weight:650;font-size:16px}
+    #last-price {font-weight:700;font-size:20px;letter-spacing:-.6px}
+    #posture {display:block;font-size:26px;letter-spacing:-.8px;line-height:1.2;margin-bottom:5px;color:#bbdaff}
+    #stance.watch #posture,#pending {color:#ffd285}
+    #stance.review #posture {color:var(--aqua)}
+    #stance.warning #posture {color:#ffb5a9}
+    #coverage:not(:empty) {font-size:13px;color:#c3d1e4;margin-top:7px;padding-left:9px;border-left:2px solid #e5b86e}
+    #scale {position:relative;background:#32445a;border-radius:6px;height:7px;margin:19px 6px 16px}
+    #scale i {position:absolute}
+    #band {inset-block:0;background:#4b97bc;border-radius:3px;border-inline:2px solid #cfeaff}
+    #peak {width:3px;background:#ffd285;top:-4px;height:15px;transform:translateX(-50%)}
+    #dot {width:14px;height:14px;border:3px solid #102234;border-radius:100%;background:var(--aqua);box-shadow:0 0 0 1px var(--aqua);top:50%;transform:translate(-50%,-50%)}
+    .key {display:flex;justify-content:space-between;gap:3px;color:#bbccdf;font-size:12px}
+    .key b {display:block;font-size:clamp(12px,3.5vw,16px);color:#eef6ff}
+    .key div:nth-child(2) {text-align:center}
+    .key div:nth-child(2) b {color:#ffd285}
+    .key div:last-child {text-align:right}
+    .legend {margin-top:5px}
+    #map-note {color:var(--aqua)}
+    .ask {background:#102b34;border-color:#265153}
+    #btn-packet {background:var(--aqua);color:#0b242c;font-size:15px;min-height:46px;border:none}
+    .timing {padding:5px 3px;line-height:1.7}
+    .timing>div {flex-wrap:wrap;gap:1px 10px}
+    .timing b {color:#d4e3f4}
+    .timing span {display:block}
+    #advanced>summary {font-size:15px;text-transform:none;letter-spacing:0;color:#dfebfa;gap:10px}
+    #advanced>summary:after {content:"+";font-size:20px}
+    #advanced[open]>summary:after {content:"−"}
+    #protocol-ver {margin-left:auto}
+    .technical {padding:0 7px 8px;overflow-wrap:anywhere}
+    .technical .card {padding:10px}
+    .technical details.card {padding:0}
+    .technical .ts-box,.technical .card-header {flex-wrap:wrap}
+    .secondary {flex-wrap:wrap}
+    @media(max-width:719px) and (max-height:790px){
+      .ask {grid-row:3}
+    }
+    @media(min-width:720px){
+      body {padding-top:32px}
+      #brief {grid-template-columns:1.2fr 1fr;gap:14px}
+      .tile {padding:22px}
+      .market {grid-area:1/1}
+      #stance {grid-area:1/2/3/3;display:flex;flex-direction:column;justify-content:center}
+      .map {grid-area:2/1}
+      .outlook {grid-area:3/1}
+      .ask {grid-area:3/2}
+      #posture {font-size:32px}
+      #last-price {font-size:25px}
+      .tile p {font-size:16px}
+      #coverage:not(:empty) {margin-top:16px}
+      .timing>div {justify-content:flex-start}
+      .timing b {min-width:190px}
+    }
   </style>
 </head>
 <body>
   <div class="app">
-    <header class="topbar">
-      <div class="brand">
-        <div class="brand-title">
-          Supreme Range BTC 4H
-          <span class="ver-pill" id="protocol-ver">v--</span>
-        </div>
-        <div class="brand-sub" id="next-close-countdown">Next 4H close in --:--:--</div>
+    <header class="mast">
+      <div class="identity"><svg aria-hidden="true" viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 5h24M4 27h24M3 19l7-7 7 8 12-11"/></svg>
+        <div><h1>Supreme Range BTC</h1><div class="sub">BTC / USDT · Spot · 4 hours</div></div>
       </div>
-      <div class="controls">
-        <button id="btn-refresh" type="button">Refresh</button>
-        <button id="btn-demo" type="button">Preview States</button>
-      </div>
+      <button id="btn-refresh" type="button">Refresh</button>
     </header>
-    <section class="card schedule">
-      <strong id="pack-id">Loading…</strong>
-      <small id="generated"></small>
-      <strong>Next 4H close</strong><div id="next-close"></div>
-      <strong>Next scheduled update</strong><div id="next-update"></div>
-      <small>GitHub Actions may delay or skip a run.</small>
-      <div id="pending"></div>
-      <button id="btn-packet" type="button" disabled>Copy Data Packet</button>
+    <div class="context"><strong id="pack-id">Loading…</strong><span id="cutoff"></span></div>
+    <div id="banner-demo" class="banner info" role="status">
+      <span id="demo-banner-text"></span>
+      <button id="btn-exit-demo" type="button">Return to live</button>
+    </div>
+    <div id="banner-error" class="banner danger" role="alert"><span id="error-banner-text"></span></div>
+    <main id="brief">
+      <section class="tile market">
+        <h2>Market situation</h2>
+        <div id="position">Checking the latest close…</div>
+        <div id="last-price"></div>
+      </section>
+      <section class="tile" id="stance" aria-live="polite">
+        <h2>Current posture</h2>
+        <strong id="posture">Waiting for data</strong>
+        <p id="why"></p><p id="coverage"></p>
+      </section>
+      <section class="tile map">
+        <h2>Price map <span>· USDT</span></h2>
+        <div id="map-note"></div>
+        <div id="plot" hidden>
+          <div id="scale" role="img">
+            <i id="band"></i><i id="peak"></i><i id="dot"></i>
+          </div>
+          <div class="key">
+            <div>Range low<b id="low-price"></b></div>
+            <div>Most traded*<b id="peak-price"></b></div>
+            <div>Range high<b id="high-price"></b></div>
+          </div>
+          <div class="legend">* Estimated price with the most trading volume.</div>
+        </div>
+      </section>
+      <section class="tile outlook"><h2>What to watch next</h2><p id="condition"></p></section>
+      <section class="tile ask">
+        <h2>Ask AI</h2>
+        <p>Copy the data and paste it into your AI chat to ask questions.</p>
+        <button id="btn-packet" type="button" disabled>Copy Data Packet</button>
+      </section>
+    </main>
+    <section class="timing" aria-label="Evaluation schedule">
+      <div><b id="next-close-countdown"></b><span id="next-close"></span></div>
+      <div><b>Scheduled update</b><span id="next-update"></span></div>
+      <span id="pending"></span><span>Updates may be delayed or skipped.</span>
+      <div id="generated"></div>
     </section>
-
-    <div id="banner-demo" class="banner info">
-      <span id="demo-banner-text">SIMULATED PREVIEW — Not live output/latest_signal.json</span>
-      <button id="btn-exit-demo" type="button">Load Live JSON</button>
-    </div>
-    <div id="banner-error" class="banner danger">
-      <span id="error-banner-text">DATA UNAVAILABLE</span>
-    </div>
+    <details class="card" id="advanced">
+      <summary>Advanced Analysis <span id="protocol-ver"></span></summary>
+      <div class="technical">
+        <div class="sub">Range low = VAL · Estimated most-traded price = POC · Range high = VAH</div>
     <div id="banner-stale" class="banner warn">
       <span id="stale-banner-text">STALE CANDLE WARNING</span>
     </div>
@@ -744,7 +842,7 @@
           <div class="level-tile-val val-color" id="lvl-val">N/A</div>
         </div>
         <div class="level-tile" data-copy-id="poc">
-          <div class="level-tile-label"><span>POC</span><span>MID</span></div>
+          <div class="level-tile-label"><span>POC</span><span>PEAK</span></div>
           <div class="level-tile-val poc-color" id="lvl-poc">N/A</div>
         </div>
         <div class="level-tile" data-copy-id="vah">
@@ -767,7 +865,7 @@
         <div class="track-axis">
           <span>VAL (0%)</span>
           <span>Outer 20%</span>
-          <span>POC</span>
+          <span>POC marker</span>
           <span>Outer 20%</span>
           <span>VAH (100%)</span>
         </div>
@@ -857,10 +955,12 @@
         <pre class="raw-json" id="raw-json">{}</pre>
       </div>
     </details>
-    <footer id="pack-footer"></footer>
+      </div>
+    </details>
+    <footer class="secondary"><span id="pack-footer"></span><button id="btn-demo" type="button">Preview States</button></footer>
   </div>
 
-  <div class="toast" id="toast">Copied</div>
+  <div class="toast" role="status" id="toast">Copied</div>
 
   <script>
     (function () {
@@ -1207,10 +1307,121 @@
         $("btn-packet").textContent = expired ? "Copy Stale Data Packet" : "Copy Data Packet";
       }
 
+      const marketFeeds = ["spot","taker","oi","funding"];
+
+      function eligible(d) {
+        const a = d.diagnostics, g = d.gates;
+        const r = d.range_context;
+        return d.verdict === "VALID_RECLAIM" && d.telemetry_degraded === false &&
+          Number.isFinite(a?.close) && r?.val < a.close && a.close < r?.vah &&
+          r.val <= r.poc && r.poc <= r.vah &&
+          g?.all_passed === true && GATE_DEFS.every(x => g[x.key] === true) &&
+          d.missing_telemetry?.length === 0 && a?.macro_shock_active === false &&
+          marketFeeds.every(k => a.sources?.[k]?.healthy === true) &&
+          a.outer_edge_ok === true && d.score_total >= 8 && !!d.execution_plan;
+      }
+
+      function brief(d, demo=false, stale=false) {
+        const a=d.diagnostics || {}, r=d.range_context || {}, g=d.gates || {};
+        const v=d.verdict, price=a.close;
+        const unavailable=stale || v==="DATA_UNAVAILABLE" || !Number.isFinite(price) || a.sources?.spot?.healthy===false;
+        const invalid=v==="INVALID_RANGE" || g.G1_range_valid===false;
+        const mapped=!unavailable && !invalid && [r.val,r.poc,r.vah].every(Number.isFinite)
+          && r.val < r.vah && r.val <= r.poc && r.poc <= r.vah;
+        const above=price>r.vah, below=price<r.val;
+        const side=above?"Above range":below?"Below range":price===r.val||price===r.vah?"At range edge":"Inside range";
+        const text=(id,s)=>{$(id).textContent=s;};
+        text("cutoff",d.close_time_ms ? "4H · "+dual(d.close_time_ms).replaceAll(":00:00 ",":00 ") : "No verified cutoff");
+        text("position",stale?"Historical data":unavailable?"Data unavailable":mapped?side:"Range unconfirmed");
+        text("last-price",unavailable?"":fmtUsd(price));
+        $("plot").hidden=!mapped;
+        document.querySelector(".technical .range-track-wrap").hidden=!mapped;
+        text("map-note",unavailable?"No current price map.":!mapped?"A reliable range has not been established.":"");
+        if (mapped) {
+          const min=Math.min(price,r.val), max=Math.max(price,r.vah);
+          const pct=x=>100*(x-min)/(max-min);
+          $("band").style.left=pct(r.val)+"%";
+          $("band").style.width=(pct(r.vah)-pct(r.val))+"%";
+          $("peak").style.left=pct(r.poc)+"%";
+          $("dot").style.left=pct(price)+"%";
+          text("low-price",fmtUsd(r.val));
+          text("peak-price",fmtUsd(r.poc));
+          text("high-price",fmtUsd(r.vah));
+          const gap=above?fmtUsd(price-r.vah)+" above the high":below?fmtUsd(r.val-price)+" below the low":
+            fmtNum((price-r.val)*100/(r.vah-r.val),1)+"% of the way from low to high";
+          text("map-note","●  Close · "+gap);
+          $("scale").setAttribute("aria-label","Close "+fmtUsd(price)+", "+gap+". Low "+fmtUsd(r.val)+", estimated most traded "+fmtUsd(r.poc)+", high "+fmtUsd(r.vah));
+        }
+        let title="Stand aside", tone="", why="No range setup is confirmed.", next="Check for an updated evaluation after the next close.";
+        const missing=marketFeeds.filter(k=>a.sources?.[k]?.healthy!==true);
+        const macro=a.macro_shock_active;
+        let caution="";
+        if (!unavailable && !demo) {
+          if (missing.length || (d.missing_telemetry||[]).some(k=>k!=="macro_shock_active"))
+            caution="Some required market data is missing. No setup can be confirmed.";
+          if (macro==null) caution+=(caution?" ":"")+"Macro risk has not been independently checked.";
+        }
+        if (unavailable) {
+          tone="warning";
+          why=stale?"This packet has expired. It cannot describe the latest close.":"The latest closed candle could not be verified.";
+          next="Refresh when a current packet is available.";
+        } else if (macro===true || g.G4_macro_and_core_feed===false) {
+          why=macro===true?"A major market event has been flagged.":"The volatility or market data check did not pass.";
+          next="Wait for the risk check to clear at a later close.";
+        } else if (!mapped) {
+          why="The recent trading range does not meet the balance checks.";
+          next="Watch for a stable range to form before assessing a return inside.";
+        } else if (v==="HARD_VETO") {
+          if (g.G2_deviation_window===false) {
+            why=a.bars_closed_outside>4?"BTC stayed outside the range too long for this setup.":"The move beyond the range did not qualify.";
+            next="Wait for a fresh qualifying move at a range edge.";
+          } else if (g.G3_reclaim_close===false) {
+            why=above||below?"BTC closed "+(above?"above":"below")+" the earlier range. A return inside is unconfirmed.":"The close did not confirm a clean return to the range.";
+            next="Watch for a 4H close back between "+fmtUsd(r.val)+" and "+fmtUsd(r.vah)+".";
+          }
+        } else if (v==="NO_SETUP") {
+          why="BTC closed inside the range without a qualifying move beyond either edge.";
+          next="Watch for a move past a range edge followed by a close back inside.";
+        } else if (v==="DEAD_CAT_REJECT") {
+          why="The return inside lacked enough supporting evidence.";
+          next="Watch for stronger spot trading support on a fresh return inside.";
+        } else if (v==="WATCH_DEGRADED_FEED") {
+          title="Watch only"; tone="watch";
+          why="The price pattern needs more verification.";
+          next=missing.length?"Check whether the missing market data is restored.":macro==null?"Check for independent confirmation of macro risk.":"Wait for the missing checks to be completed.";
+        } else if (["WATCH_WAIT_RETEST","BORDERLINE_WATCH"].includes(v)) {
+          title="Watch for a retest"; tone="watch";
+          why=v==="BORDERLINE_WATCH"?"The return inside has only partial support.":"The close did not meet the range-edge condition.";
+          next="Watch for the next close to hold inside the original range and "+
+            (d.direction==="LOW_SWEEP"?"above":"below")+" the volume-weighted price since the move.";
+          if (a.retest?.status==="CONFIRMED_HOLD" && !a.pending_retest) {
+            title="Watch only";
+            why="The prior retest held, but this alone does not confirm a new setup.";
+            next="Wait for a new independently confirmed setup.";
+          }
+        } else if (eligible(d) && !demo) {
+          title="Review confirmed setup"; tone="review";
+          why="The return inside met the protocol checks near a range edge. Manual review only.";
+          next="Check whether the next close stays inside the range.";
+        }
+        if (demo) {
+          title="Simulated example"; tone=""; caution="Preview only. No live signal.";
+          why="This example illustrates the analysis layout.";
+          next="Return to live data for the current assessment.";
+        }
+        $("stance").className="tile "+tone;
+        text("posture",title); text("why",why); text("coverage",caution); text("condition",next);
+        $("btn-copy-json").disabled=demo || !d.close_time_ms || stale;
+        document.querySelectorAll("[data-copy-id]").forEach(el=>{
+          el.setAttribute("aria-disabled",String(demo || unavailable));
+        });
+      }
+
       function renderPayload(data, isDemo = false) {
         expired = null;
         currentPayload = isDemo ? {...data, simulated: true} : data;
         updateCountdown();
+        brief(data,isDemo);
         $("track-close").hidden = !data.range_context?.vah;
         copyValues = {};
 
@@ -1218,7 +1429,7 @@
         const diag = data.diagnostics || {};
         const gates = data.gates || {};
         const sb = data.score_breakdown || {};
-        const plan = data.verdict === "VALID_RECLAIM" && !data.telemetry_degraded
+        const plan = eligible(data) && !isDemo
           ? data.execution_plan : null;
 
         $("protocol-ver").textContent = data.version ? `v${data.version}` : "v--";
@@ -1226,7 +1437,7 @@
         $("banner-demo").classList.toggle("show", isDemo);
         $("btn-demo").classList.toggle("active-demo", isDemo);
         if (isDemo) {
-          $("demo-banner-text").textContent = `SIMULATED PREVIEW (${demoIndex + 1}/${DEMO_SCENARIOS.length}: ${data.verdict})`;
+          $("demo-banner-text").textContent = "SIMULATED PREVIEW · "+(demoIndex+1)+" of "+DEMO_SCENARIOS.length;
         }
 
         const closeMs = Number(data.close_time_ms || 0);
@@ -1468,13 +1679,14 @@
         renderPayload({verdict:"DATA_UNAVAILABLE", diagnostics:{},range_context:{}});
         currentPayload = null;
         expired = historical;
+        brief(historical || {verdict:"DATA_UNAVAILABLE"}, false, !!historical);
         updateCountdown();
         $("raw-json").textContent = "Unavailable";
         $("banner-demo").classList.remove("show");
         $("btn-demo").classList.remove("active-demo");
         $("banner-stale").classList.remove("show");
         $("banner-degraded").classList.remove("show");
-        $("error-banner-text").textContent = `DATA UNAVAILABLE — ${errMsg}`;
+        $("error-banner-text").textContent = historical ? "Stale packet · historical data only" : "Current data unavailable · refresh to try again";
         $("banner-error").classList.add("show");
 
         $("hero-card").className = "card hero-card tone-red";
@@ -1502,8 +1714,7 @@
           if (data.protocol !== "SUPREME_RANGE_BTC_4H" || !Number.isSafeInteger(data.close_time_ms) ||
               data.close_time_ms > latest || data.close_time_ms % STALE_MS ||
               Date.parse(data.timestamp_utc) !== data.close_time_ms || !data.timestamp_sgt ||
-              (data.verdict === "VALID_RECLAIM" && (data.gates?.all_passed !== true ||
-              data.telemetry_degraded !== false || !data.execution_plan || !(data.score_total >= 8))))
+              (data.verdict === "VALID_RECLAIM" && !eligible(data)))
             throw Error("Stale, future or inconsistent signal");
           if (data.close_time_ms < latest) return renderUnavailable("Stale packet · historical only",data);
           renderPayload(data, false);
@@ -1520,15 +1731,23 @@
       $("btn-refresh").addEventListener("click", fetchLiveSignal);
       $("btn-exit-demo").addEventListener("click", fetchLiveSignal);
       $("btn-demo").addEventListener("click", () => {
+        $("advanced").open=false;
         demoIndex = (demoIndex + 1) % DEMO_SCENARIOS.length;
         renderPayload(DEMO_SCENARIOS[demoIndex], true);
+        $("btn-exit-demo").focus();
       });
       $("btn-copy-json").addEventListener("click", () => {
-        if (currentPayload) copyText(JSON.stringify(currentPayload, null, 2), "Raw JSON");
+        if (currentPayload && !currentPayload.simulated) copyText(JSON.stringify(currentPayload, null, 2), "Raw JSON");
       });
 
       document.querySelectorAll("[data-copy-id]").forEach((el) => {
+        el.setAttribute("role","button");
+        el.tabIndex=0;
+        el.addEventListener("keydown", e=>{
+          if (e.key==="Enter" || e.key===" ") { e.preventDefault(); el.click(); }
+        });
         el.addEventListener("click", () => {
+          if (!currentPayload || currentPayload.simulated || el.getAttribute("aria-disabled")==="true") return;
           const key = el.getAttribute("data-copy-id");
           if (copyValues[key] !== undefined && copyValues[key] !== null) {
             copyText(copyValues[key], key.toUpperCase());
@@ -1539,7 +1758,7 @@
       updateCountdown();
       setInterval(() => {
         updateCountdown();
-        if (demoIndex === -1 && currentPayload && Date.now()-currentPayload.close_time_ms >= STALE_MS)
+        if (currentPayload && !currentPayload.simulated && Date.now()-currentPayload.close_time_ms >= STALE_MS)
           renderUnavailable("Signal expired. Refresh after the latest close.",currentPayload);
       }, 1000);
       fetchLiveSignal();
