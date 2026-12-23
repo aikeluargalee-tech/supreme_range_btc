@@ -1,0 +1,80 @@
+name: Supreme Range BTC 4H
+
+on:
+  schedule:
+    - cron: "2 0,4,8,12,16,20 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: supreme-range-production
+  cancel-in-progress: false
+
+jobs:
+  evaluate:
+    permissions:
+      contents: write
+    if: vars.SUPREME_RANGE_ENABLED == 'true' && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python run_protocol.py self-test
+      - name: Require public mode with no manual overrides
+        run: |
+          python - <<'CHECK'
+          import json
+          from pathlib import Path
+          flags = json.loads(Path("data/overrides.json").read_text())
+          if flags != dict(close_time_ms=None, macro_shock_active=None, magnet_swept=None):
+              raise SystemExit("Public mode requires null overrides")
+          CHECK
+      - name: Evaluate and retain explicit data failures
+        id: evaluate
+        run: |
+          status=0
+          python run_protocol.py run --verbose || status=$?
+          case "$status" in
+            0|2) echo "status=$status" >> "$GITHUB_OUTPUT" ;;
+            *) exit "$status" ;;
+          esac
+      - name: Save reviewed branch state
+        run: |
+          git config user.name "supreme-range-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add data/state.json data/supreme_range.db output/latest_signal.json output/latest_report.md
+          git diff --cached --quiet || git commit -m "Update closed BTC 4H evaluation"
+          git push
+      - name: Flag unavailable spot history
+        if: steps.evaluate.outputs.status == '2'
+        run: exit 1
+
+      - name: Stage dashboard and public signal only
+        run: |
+          mkdir -p "$RUNNER_TEMP/site/output"
+          cp index.html "$RUNNER_TEMP/site/"
+          cp output/latest_signal.json "$RUNNER_TEMP/site/output/"
+          test "$(find "$RUNNER_TEMP/site" -type f | wc -l)" -eq 2
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/site
+
+  deploy:
+    needs: evaluate
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy static dashboard
+        id: deployment
+        uses: actions/deploy-pages@v4
