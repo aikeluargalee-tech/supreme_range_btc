@@ -1,6 +1,6 @@
 {
   "protocol": "SUPREME_RANGE_BTC_4H",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "close_time_ms": 1798027200000,
   "timestamp_utc": "2026-12-23T12:00:00Z",
   "timestamp_sgt": "2026-12-23 20:00 SGT",
@@ -58,6 +58,19 @@
         "latest_sgt": "2026-12-23 16:00 SGT",
         "accepted": 20
       }
+    },
+    "observations": {
+      "spot_open_usdt": 47437.91,
+      "spot_high_usdt": 47477.12,
+      "spot_low_usdt": 47034.02,
+      "spot_close_usdt": 47233.43,
+      "spot_volume_btc": 2432.95909,
+      "spot_taker_delta_btc": -214.87752999999975,
+      "perp_taker_delta_btc": 435.09680000000026,
+      "oi_btc": 32238.79420000013,
+      "prior_oi_btc": 32111.48210000013,
+      "oi_change_4h_pct": 0.39646908729884606,
+      "settled_funding_8h_fraction": 8.63922641193e-05
     }
   },
   "range_context": {
@@ -72,5 +85,8 @@
     "anchor_end_utc": "2026-12-22T20:00:00Z"
   },
   "execution_plan": null,
-  "reason": "Hard Veto triggered by G3_reclaim_close. Stand aside."
+  "reason": "Hard Veto triggered by G3_reclaim_close. Stand aside.",
+  "pack_number": 1,
+  "collection_started_ms": 1798029745735,
+  "generated_ms": 1798029746466
 }

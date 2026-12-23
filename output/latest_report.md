@@ -1,5 +1,8 @@
 # Supreme Range BTC 4H Protocol Report
 
+- **Pack #1** · v1.2.0
+- Collection started 2026-12-23T12:42:25Z / 2026-12-23 20:42 SGT
+- Generated 2026-12-23T12:42:26Z / 2026-12-23 20:42 SGT
 - **Evaluation cutoff (UTC):** `2026-12-23T12:00:00Z`
 - **Evaluation cutoff (SGT):** `2026-12-23 20:00 SGT`
 - **Verdict:** **HARD_VETO** (Prev: `NONE`)
