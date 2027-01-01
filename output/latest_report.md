@@ -1,10 +1,10 @@
 # Supreme Range BTC 4H Protocol Report
 
-- **Pack #29** · v1.2.0
-- Collection started 2027-01-01T12:38:44Z / 2027-01-01 20:38 SGT
-- Generated 2027-01-01T12:38:45Z / 2027-01-01 20:38 SGT
-- **Evaluation cutoff (UTC):** `2027-01-01T12:00:00Z`
-- **Evaluation cutoff (SGT):** `2027-01-01 20:00 SGT`
+- **Pack #30** · v1.2.0
+- Collection started 2027-01-01T22:10:19Z / 2027-01-02 06:10 SGT
+- Generated 2027-01-01T22:10:19Z / 2027-01-02 06:10 SGT
+- **Evaluation cutoff (UTC):** `2027-01-01T20:00:00Z`
+- **Evaluation cutoff (SGT):** `2027-01-02 04:00 SGT`
 - **Verdict:** **HARD_VETO** (Prev: `HARD_VETO`)
 - **Direction:** `HIGH_SWEEP`
 - **Unvalidated heuristic score:** `N/A / 10`
@@ -22,10 +22,10 @@ Spot uses the close, taker and OI use the interval open, funding uses settlement
 
 | Source | Healthy | Accepted | Latest UTC | Latest SGT |
 |---|---|---|---|---|
-| spot | True | 119 | 2027-01-01T12:00:00Z | 2027-01-01 20:00 SGT |
-| taker | True | 99 | 2027-01-01T08:00:00Z | 2027-01-01 16:00 SGT |
-| oi | True | 99 | 2027-01-01T08:00:00Z | 2027-01-01 16:00 SGT |
-| funding | True | 20 | 2027-01-01T08:00:00Z | 2027-01-01 16:00 SGT |
+| spot | True | 119 | 2027-01-01T20:00:00Z | 2027-01-02 04:00 SGT |
+| taker | True | 99 | 2027-01-01T16:00:00Z | 2027-01-02 00:00 SGT |
+| oi | True | 99 | 2027-01-01T16:00:00Z | 2027-01-02 00:00 SGT |
+| funding | True | 20 | 2027-01-01T16:00:00Z | 2027-01-02 00:00 SGT |
 
 ## Frozen Range Context (42-Bar Pre-Deviation)
 
