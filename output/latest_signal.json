@@ -1,9 +1,9 @@
 {
   "protocol": "SUPREME_RANGE_BTC_4H",
   "version": "1.2.0",
-  "close_time_ms": 1798862400000,
-  "timestamp_utc": "2027-01-02T04:00:00Z",
-  "timestamp_sgt": "2027-01-02 12:00 SGT",
+  "close_time_ms": 1798876800000,
+  "timestamp_utc": "2027-01-02T08:00:00Z",
+  "timestamp_sgt": "2027-01-02 16:00 SGT",
   "direction": "HIGH_SWEEP",
   "verdict": "HARD_VETO",
   "telemetry_degraded": true,
@@ -21,57 +21,57 @@
   "score_max": 10,
   "score_breakdown": {},
   "diagnostics": {
-    "close": 47291.41,
-    "bars_closed_outside": 62,
+    "close": 46784.56,
+    "bars_closed_outside": 63,
     "sweep_extreme": 51691.63,
-    "atr14": 872.2,
-    "bar_atr_mult": 1.14,
+    "atr14": 852.77,
+    "bar_atr_mult": 0.7,
     "failed_gates": [
       "G2_deviation_window",
       "G3_reclaim_close"
     ],
     "macro_shock_active": null,
     "magnet_swept": null,
-    "replay_bars": 177,
+    "replay_bars": 178,
     "score_kind": "unvalidated heuristic",
     "sources": {
       "spot": {
         "healthy": true,
-        "latest_utc": "2027-01-02T04:00:00Z",
-        "latest_sgt": "2027-01-02 12:00 SGT",
+        "latest_utc": "2027-01-02T08:00:00Z",
+        "latest_sgt": "2027-01-02 16:00 SGT",
         "accepted": 119
       },
       "taker": {
         "healthy": true,
-        "latest_utc": "2027-01-02T00:00:00Z",
-        "latest_sgt": "2027-01-02 08:00 SGT",
+        "latest_utc": "2027-01-02T04:00:00Z",
+        "latest_sgt": "2027-01-02 12:00 SGT",
         "accepted": 99
       },
       "oi": {
         "healthy": true,
-        "latest_utc": "2027-01-02T00:00:00Z",
-        "latest_sgt": "2027-01-02 08:00 SGT",
+        "latest_utc": "2027-01-02T04:00:00Z",
+        "latest_sgt": "2027-01-02 12:00 SGT",
         "accepted": 99
       },
       "funding": {
         "healthy": true,
-        "latest_utc": "2027-01-02T00:00:00Z",
-        "latest_sgt": "2027-01-02 08:00 SGT",
+        "latest_utc": "2027-01-02T08:00:00Z",
+        "latest_sgt": "2027-01-02 16:00 SGT",
         "accepted": 20
       }
     },
     "observations": {
-      "spot_open_usdt": 47381.01,
-      "spot_high_usdt": 47405.62,
-      "spot_low_usdt": 46411.19,
-      "spot_close_usdt": 47291.41,
-      "spot_volume_btc": 4974.60881,
-      "spot_taker_delta_btc": -579.2396499999995,
-      "perp_taker_delta_btc": 161.67139999999927,
-      "oi_btc": 33847.81660000016,
-      "prior_oi_btc": 33655.89630000016,
-      "oi_change_4h_pct": 0.5702427244524075,
-      "settled_funding_8h_fraction": -3.93651081857e-05
+      "spot_open_usdt": 47291.41,
+      "spot_high_usdt": 47291.41,
+      "spot_low_usdt": 46691.31,
+      "spot_close_usdt": 46784.56,
+      "spot_volume_btc": 3463.91379,
+      "spot_taker_delta_btc": -833.0379699999999,
+      "perp_taker_delta_btc": 260.34609999999884,
+      "oi_btc": 33952.85570000014,
+      "prior_oi_btc": 33847.81660000016,
+      "oi_change_4h_pct": 0.3103275500493567,
+      "settled_funding_8h_fraction": 5.39315280026e-05
     }
   },
   "range_context": {
@@ -87,7 +87,7 @@
   },
   "execution_plan": null,
   "reason": "Hard Veto triggered by G2_deviation_window, G3_reclaim_close. Stand aside.",
-  "pack_number": 31,
-  "collection_started_ms": 1798869239779,
-  "generated_ms": 1798869240366
+  "pack_number": 32,
+  "collection_started_ms": 1798877146668,
+  "generated_ms": 1798877147399
 }
