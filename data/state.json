@@ -1,8 +1,8 @@
 {
-  "pack_number": 30,
-  "last_close_time_ms": 1798833600000,
-  "last_timestamp_utc": "2027-01-01T20:00:00Z",
-  "last_timestamp_sgt": "2027-01-02 04:00 SGT",
+  "pack_number": 31,
+  "last_close_time_ms": 1798862400000,
+  "last_timestamp_utc": "2027-01-02T04:00:00Z",
+  "last_timestamp_sgt": "2027-01-02 12:00 SGT",
   "last_verdict": "HARD_VETO",
   "last_direction": "HIGH_SWEEP",
   "last_score": null,
